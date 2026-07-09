@@ -1,0 +1,828 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The RWA Market Quiz – Twenty Questions</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2064%2064%27%3E%3Crect%20width%3D%2764%27%20height%3D%2764%27%20rx%3D%2714%27%20fill%3D%27%23C44A36%27%2F%3E%3Ctext%20x%3D%2732%27%20y%3D%2747%27%20font-family%3D%27Georgia%2C%20Times%20New%20Roman%2C%20serif%27%20font-size%3D%2748%27%20font-weight%3D%27700%27%20text-anchor%3D%27middle%27%20fill%3D%27%23F2EBDD%27%3E%3F%3C%2Ftext%3E%3C%2Fsvg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;1,9..144,400&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#F2EBDD; --bg-dark:#1A1816; --ink:#1A1816; --muted:#6B6359;
+    --rule:#D9D1C0; --accent:#C44A36; --accent-soft:#F4D8CF;
+    --highlight:#F5E69A; --olive:#7A6E4F; --label:#5A5247; --good:#4F7A54;
+    --serif:"Fraunces",Georgia,serif; --sans:"Inter",-apple-system,system-ui,sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg); color:var(--ink); font-family:var(--sans); font-size:15px;
+    line-height:1.6; -webkit-font-smoothing:antialiased; min-height:100vh; position:relative}
+  .grid-bg{position:fixed; inset:0; z-index:0; pointer-events:none;
+    background-image:
+      linear-gradient(to right, rgba(122,110,79,.07) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(122,110,79,.05) 1px, transparent 1px);
+    background-size:calc(100%/12) 100%, 100% 84px;
+    -webkit-mask-image:linear-gradient(to bottom, transparent, #000 6%, #000 94%, transparent);
+            mask-image:linear-gradient(to bottom, transparent, #000 6%, #000 94%, transparent);}
+  .wrap{position:relative; z-index:1; max-width:860px; margin:0 auto; padding:64px 32px 90px}
+  .topbar{display:flex; justify-content:space-between; align-items:center; font-size:11px; letter-spacing:.16em;
+    text-transform:uppercase; color:var(--label); font-weight:600; margin-bottom:52px}
+  .tb-left{display:inline-flex; align-items:center; gap:14px}
+  .r3logo{display:inline-flex; align-items:center; text-decoration:none; transition:opacity .15s}
+  .r3logo:hover{opacity:.62}
+  .r3logo svg{height:26px; width:auto; display:block}
+  .eyebrow{font-size:12px; font-weight:600; letter-spacing:.16em; text-transform:uppercase;
+    color:var(--accent); margin-bottom:18px; display:inline-block}
+  h1{font-family:var(--serif); font-weight:400; font-size:clamp(38px,6vw,62px);
+    line-height:1.04; letter-spacing:-.02em; margin-bottom:20px}
+  .it{font-style:italic}.dot{color:var(--accent)}
+  .dek{font-size:17px; color:#4a443c; max-width:80ch; line-height:1.9; letter-spacing:.005em; margin-bottom:8px}
+
+  .meta{display:flex; justify-content:space-between; align-items:center; margin:46px 0 14px;
+    font-size:11px; letter-spacing:.14em; text-transform:uppercase; font-weight:600; color:var(--label)}
+  .meta .prog{color:var(--accent)}
+  .bar{height:3px; background:var(--rule); margin-bottom:40px}
+  .bar i{display:block; height:100%; background:var(--accent); width:0%; transition:width .35s cubic-bezier(.4,0,.2,1)}
+
+  .chip{display:inline-block; font-size:10px; letter-spacing:.12em; text-transform:uppercase; font-weight:700;
+    padding:4px 10px; border-radius:3px; margin-bottom:20px}
+  .chip.market{background:var(--accent-soft); color:var(--accent)}
+  .chip.issuer{background:rgba(122,110,79,.14); color:var(--olive)}
+
+  .q{font-family:var(--serif); font-weight:400; font-size:clamp(22px,3vw,31px);
+    line-height:1.2; letter-spacing:-.015em; margin-bottom:34px; max-width:none}
+  .opts{display:grid; gap:12px}
+  .opt{display:flex; align-items:baseline; gap:16px; text-align:left; width:100%;
+    background:rgba(255,255,255,.34); border:1px solid var(--rule); border-radius:6px;
+    padding:16px 20px; cursor:pointer; font-family:var(--sans); font-size:15.5px; color:var(--ink);
+    transition:border-color .15s, background .15s, transform .1s}
+  .opt:hover{border-color:var(--accent); transform:translateX(3px)}
+  .opt .key{font-family:var(--serif); font-size:15px; color:var(--muted); min-width:16px}
+  .opt.correct{background:#E9EFE4; border-color:var(--good)}
+  .opt.correct .key{color:var(--good)}
+  .opt.wrong{background:var(--accent-soft); border-color:var(--accent)}
+  .opt.dim{opacity:.45}
+  .opt:disabled{cursor:default; transform:none}
+  .opt .fig{font-family:var(--serif); letter-spacing:-.01em}
+  /* answer feedback animations */
+  @keyframes popScale{0%{transform:scale(1)}35%{transform:scale(1.045)}70%{transform:scale(.99)}100%{transform:scale(1)}}
+  @keyframes shakeX{10%,90%{transform:translateX(-2px)}20%,80%{transform:translateX(4px)}30%,50%,70%{transform:translateX(-8px)}40%,60%{transform:translateX(8px)}}
+  @keyframes goodGlow{0%{box-shadow:0 0 0 0 rgba(79,122,84,.5)}100%{box-shadow:0 0 0 16px rgba(79,122,84,0)}}
+  @keyframes attnPulse{0%,100%{box-shadow:0 0 0 0 rgba(79,122,84,0)}50%{box-shadow:0 0 0 5px rgba(79,122,84,.34)}}
+  @keyframes vpop{0%{transform:scale(.65);opacity:0}55%{transform:scale(1.12)}100%{transform:scale(1);opacity:1}}
+  .opt.pop{animation:popScale .5s cubic-bezier(.2,.8,.3,1.3), goodGlow .85s ease-out}
+  .opt.shake{animation:shakeX .5s cubic-bezier(.36,.07,.19,.97)}
+  .opt.reveal{animation:attnPulse 1s ease-in-out .1s 2}
+  .verdict.vpop{display:inline-block; animation:vpop .42s cubic-bezier(.2,.8,.3,1.35)}
+  .confetti-piece{position:fixed; top:0; left:0; z-index:60; pointer-events:none; will-change:transform,opacity;
+    animation:confburst var(--dur,1.1s) cubic-bezier(.18,.7,.4,1) forwards}
+  @keyframes confburst{
+    0%{transform:translate(-50%,-50%) rotate(0deg); opacity:1}
+    22%{transform:translate(calc(-50% + var(--tx) * .45), calc(-50% + var(--ty0))) rotate(calc(var(--rot) * .35)); opacity:1}
+    100%{transform:translate(calc(-50% + var(--tx)), calc(-50% + var(--tyf))) rotate(var(--rot)); opacity:0}
+  }
+  @media (prefers-reduced-motion: reduce){
+    .opt.pop,.opt.shake,.opt.reveal,.verdict.vpop{animation:none}
+  }
+
+  .expl{margin-top:28px; padding-top:22px; border-top:2px solid var(--ink); display:none}
+  .expl.show{display:block; animation:fade .3s}
+  @keyframes fade{from{opacity:0; transform:translateY(6px)} to{opacity:1; transform:none}}
+  .expl .verdict{font-size:11px; letter-spacing:.15em; text-transform:uppercase; font-weight:700; margin-bottom:10px}
+  .expl .verdict.right{color:var(--good)} .expl .verdict.wrongv{color:var(--accent)}
+  .expl p{font-size:15px; color:#4a443c; max-width:64ch}
+  .expl .src{font-size:12.5px; color:var(--muted); font-style:italic; margin-top:10px}
+  .nextbtn{margin-top:26px; font-family:var(--sans); font-size:12px; font-weight:700; letter-spacing:.12em;
+    text-transform:uppercase; background:var(--accent); color:#fff; border:0; border-radius:4px;
+    padding:13px 26px; cursor:pointer; transition:background .15s}
+  .nextbtn:hover{background:#A83A28}
+
+  /* end screen */
+  .end{display:none; text-align:left}
+  .end.show{display:block; animation:fade .4s}
+  .score{font-family:var(--serif); font-size:clamp(70px,12vw,128px); line-height:1; letter-spacing:-.03em; margin:26px 0 6px}
+  .score em{font-style:normal; color:var(--accent)}
+  .score .of{font-size:.38em; color:var(--muted)}
+  .verd{font-family:var(--serif); font-size:clamp(22px,3vw,30px); font-style:italic; margin-bottom:34px}
+  .breakdown{display:grid; grid-template-columns:1fr 1fr; gap:1px; background:var(--rule);
+    border:1px solid var(--rule); max-width:520px; margin-bottom:38px}
+  .bcell{background:var(--bg); padding:20px 22px}
+  .bcell .v{font-family:var(--serif); font-size:32px}
+  .bcell .l{font-size:11px; letter-spacing:.13em; text-transform:uppercase; color:var(--label); font-weight:600; margin-top:6px}
+  .missed{margin-bottom:36px}
+  .missed h3{font-size:11px; letter-spacing:.15em; text-transform:uppercase; color:var(--label); font-weight:700; margin-bottom:12px}
+  .missed li{list-style:none; padding:10px 0; border-bottom:1px solid var(--rule); font-size:14px; color:#4a443c}
+  .missed li b{color:var(--ink)}
+  footer{margin-top:70px; padding-top:22px; border-top:1px solid var(--rule); align-items:center;
+    font-size:12px; color:var(--muted); display:flex; justify-content:space-between; flex-wrap:wrap; gap:14px}
+  .ft-left{display:inline-flex; align-items:center; gap:14px}
+  kbd{font-family:var(--sans); font-size:10px; border:1px solid var(--rule); border-radius:3px; padding:1px 5px; color:var(--muted)}
+
+  /* ===== config / intro ===== */
+  .soundtog{background:none; border:1px solid var(--rule); border-radius:20px; padding:5px 13px; font:inherit; font-size:10px;
+    letter-spacing:.12em; text-transform:uppercase; font-weight:700; color:var(--muted); cursor:pointer; transition:.15s}
+  .soundtog:hover{color:var(--ink); border-color:var(--muted)}
+  .config{margin-top:38px; display:grid; gap:20px; max-width:600px}
+  .cfg-row{display:flex; align-items:center; gap:16px; flex-wrap:wrap}
+  .cfg-label{font-size:11px; letter-spacing:.14em; text-transform:uppercase; font-weight:700; color:var(--label); width:70px}
+  .seg{display:inline-flex; border:1px solid var(--rule); border-radius:6px; overflow:hidden; background:rgba(255,255,255,.3)}
+  .seg button{font:inherit; font-size:12px; font-weight:600; letter-spacing:.03em; padding:9px 15px; background:transparent;
+    border:0; border-right:1px solid var(--rule); color:var(--muted); cursor:pointer; transition:background .15s,color .15s}
+  .seg button:last-child{border-right:0}
+  .seg button.on{background:var(--accent); color:#fff}
+  .seg button:not(.on):hover{color:var(--ink)}
+  .startbtn{margin-top:26px; font-family:var(--sans); font-size:13px; font-weight:700; letter-spacing:.1em; text-transform:uppercase;
+    background:var(--ink); color:var(--bg); border:0; border-radius:6px; padding:16px 34px; cursor:pointer; transition:transform .12s, background .15s}
+  .startbtn:hover{background:#000; transform:translateY(-1px)}
+  .bestline{margin-top:20px; font-size:12.5px; color:var(--muted)}
+  .bestline b{color:var(--accent)}
+
+  /* ===== in-quiz hud ===== */
+  .hud{display:flex; align-items:center; gap:14px; margin-bottom:30px; flex-wrap:wrap}
+  .hud .pts{font-family:var(--serif); font-size:22px; letter-spacing:-.01em; font-variant-numeric:tabular-nums}
+  .hud .pts small{font-family:var(--sans); font-size:10px; letter-spacing:.14em; text-transform:uppercase; color:var(--muted); margin-left:5px}
+  .streak{font-size:13px; font-weight:700; color:var(--accent); transition:transform .18s}
+  .streak.bump{transform:scale(1.4)}
+  .streak.off{color:var(--muted); opacity:.5}
+  .hud .spacer{flex:1}
+  .lifeline{background:none; border:1px solid var(--rule); border-radius:6px; padding:7px 12px; font:inherit; font-size:11px;
+    font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:var(--olive); cursor:pointer; transition:.15s}
+  .lifeline:hover:not(:disabled){border-color:var(--accent); color:var(--accent)}
+  .lifeline:disabled{opacity:.32; cursor:default}
+  .timer{display:flex; align-items:center; gap:8px}
+  .timer .secs{font-family:var(--serif); font-size:16px; min-width:30px; text-align:right; font-variant-numeric:tabular-nums}
+  .timer.low .secs{color:var(--accent)}
+  .timer .tbar{width:64px; height:4px; background:var(--rule); border-radius:2px; overflow:hidden}
+  .timer .tbar i{display:block; height:100%; width:100%; background:var(--olive)}
+  .timer.low .tbar i{background:var(--accent)}
+  .ptfloat{position:fixed; z-index:70; font-family:var(--serif); font-size:24px; color:var(--good); pointer-events:none;
+    animation:ptfloat 1s ease-out forwards}
+  @keyframes ptfloat{0%{opacity:0; transform:translateY(6px) scale(.8)}20%{opacity:1}100%{opacity:0; transform:translateY(-42px) scale(1.1)}}
+
+  /* ===== higher / lower ===== */
+  .hl{display:grid; grid-template-columns:1fr auto 1fr; gap:14px; align-items:stretch}
+  @media(max-width:560px){.hl{grid-template-columns:1fr}.hl .vs{display:none}}
+  .hlbtn{background:rgba(255,255,255,.34); border:1px solid var(--rule); border-radius:8px; padding:26px 20px; cursor:pointer;
+    text-align:center; font:inherit; color:var(--ink); transition:border-color .15s, background .15s, transform .1s}
+  .hlbtn:hover:not(:disabled){border-color:var(--accent); transform:translateY(-2px)}
+  .hlbtn .lab{font-family:var(--serif); font-size:20px; letter-spacing:-.01em; line-height:1.2}
+  .hlbtn .val{font-family:var(--serif); font-size:15px; color:var(--muted); margin-top:10px; opacity:0; transition:opacity .3s}
+  .hlbtn.revealed .val{opacity:1}
+  .hlbtn.correct{background:#E9EFE4; border-color:var(--good)}
+  .hlbtn.wrong{background:var(--accent-soft); border-color:var(--accent)}
+  .hl .vs{font-family:var(--serif); font-style:italic; color:var(--muted); align-self:center; font-size:18px}
+
+  /* ===== slider ===== */
+  .slider .val{font-family:var(--serif); font-size:clamp(34px,6vw,52px); letter-spacing:-.02em; margin-bottom:4px}
+  .slider .val.acc{color:var(--good)} .slider .val.miss{color:var(--accent)}
+  .slider input[type=range]{width:100%; accent-color:var(--accent); margin:16px 0 8px; height:6px; cursor:pointer}
+  .slider .scale{display:flex; justify-content:space-between; font-size:11px; color:var(--muted); letter-spacing:.05em}
+  .slider .lockbtn{margin-top:22px}
+  .slider .reveal{margin-top:16px; font-size:14px; color:#4a443c; display:none}
+  .slider .reveal.show{display:block}
+
+  /* ===== order ===== */
+  .order{display:grid; gap:10px}
+  .orderhint{font-size:12.5px; color:var(--muted); margin-bottom:6px}
+  .ordi{display:flex; align-items:center; gap:14px; background:rgba(255,255,255,.34); border:1px solid var(--rule);
+    border-radius:6px; padding:14px 18px; cursor:pointer; font:inherit; color:var(--ink); text-align:left; transition:.12s}
+  .ordi:hover:not(:disabled){border-color:var(--accent)}
+  .ordi .rank{width:26px; height:26px; border-radius:50%; border:1px solid var(--rule); display:inline-flex; align-items:center;
+    justify-content:center; font-family:var(--serif); font-size:14px; color:var(--muted); flex:0 0 auto}
+  .ordi.picked .rank{background:var(--ink); color:var(--bg); border-color:var(--ink)}
+  .ordi .lab{flex:1; font-size:15.5px}
+  .ordi .val{font-family:var(--serif); color:var(--muted); opacity:0; transition:opacity .3s}
+  .ordi.revealed .val{opacity:1}
+  .ordi.good{background:#E9EFE4; border-color:var(--good)} .ordi.bad{background:var(--accent-soft); border-color:var(--accent)}
+
+  /* ===== end screen ===== */
+  .persona{margin:4px 0 30px}
+  .persona .pname{font-family:var(--serif); font-size:clamp(26px,4vw,40px); letter-spacing:-.01em}
+  .persona .pdesc{font-size:15px; color:#4a443c; max-width:60ch; margin-top:8px; line-height:1.6}
+  .bestnote{font-size:13px; color:var(--muted); margin:-18px 0 26px}
+  .bestnote b{color:var(--accent)}
+  .grid-share{background:rgba(255,255,255,.42); border:1px solid var(--rule); border-radius:8px; padding:22px 24px; margin-bottom:30px; max-width:520px}
+  .grid-emoji{font-size:22px; line-height:1.5; letter-spacing:3px; margin-bottom:18px; white-space:pre-line}
+  .share-row{display:flex; gap:10px; flex-wrap:wrap}
+  .sbtn{font:inherit; font-size:12px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; border-radius:6px;
+    padding:11px 18px; cursor:pointer; border:1px solid var(--rule); background:rgba(255,255,255,.5); color:var(--ink); transition:.15s}
+  .sbtn:hover{border-color:var(--ink)}
+  .sbtn.x{background:var(--ink); color:var(--bg); border-color:var(--ink)}
+  .sbtn.x:hover{background:#000}
+  .sbtn.copied{border-color:var(--good); color:var(--good)}
+  .review{margin:6px 0 30px}
+  .review>summary{cursor:pointer; font-size:12px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:var(--olive); list-style:none}
+  .review>summary::-webkit-details-marker{display:none}
+  .review>summary:hover{color:var(--accent)}
+  .rev-item{padding:12px 0; border-bottom:1px solid var(--rule); font-size:14px}
+  .rev-item .rq{color:var(--ink)}
+  .rev-item .ra{color:var(--muted); margin-top:3px}
+  .rev-item .mark{font-weight:700; margin-right:6px}
+  .rev-item .mark.ok{color:var(--good)} .rev-item .mark.no{color:var(--accent)}
+  .endbtns{display:flex; gap:16px; flex-wrap:wrap; align-items:center}
+  .linkbtn{background:none; border:0; color:var(--muted); font:inherit; font-size:12px; letter-spacing:.08em; text-transform:uppercase; font-weight:600; cursor:pointer; text-decoration:underline; text-underline-offset:3px}
+  .linkbtn:hover{color:var(--ink)}
+  .mblink{color:inherit; text-decoration:underline; text-underline-offset:2px; text-decoration-color:var(--rule); transition:.15s}
+  .mblink:hover{color:var(--ink); text-decoration-color:var(--accent)}
+</style>
+</head>
+<body>
+<div class="grid-bg"></div>
+<div class="wrap">
+  <div class="topbar"><span>RWA Reports · Knowledge Check</span><button class="soundtog" id="soundtog" aria-pressed="false">♪ Sound off</button></div>
+
+  <div id="intro">
+    <div class="eyebrow">The RWA Reports folder · Apr–Jun 2026</div>
+    <h1>Five dozen tokenization reports.<br><span class="it">Twenty questions</span><span class="dot">.</span></h1>
+    <p class="dek">Everyone reads the headlines. This is the stuff underneath – the figures that quietly contradict each other, the products nobody can name, the details most people skim right past. There's a clock, so trust your gut and keep the streak alive.</p>
+    <div class="config">
+      <div class="cfg-row"><span class="cfg-label">Mode</span>
+        <div class="seg" id="segMode"><button data-v="random" class="on">Random 20</button><button data-v="daily">Daily challenge</button></div></div>
+      <div class="cfg-row"><span class="cfg-label">Topics</span>
+        <div class="seg" id="segCat"><button data-v="mixed" class="on">Mixed</button><button data-v="market">Market</button><button data-v="issuer">Issuers</button></div></div>
+      <div class="cfg-row"><span class="cfg-label">Pace</span>
+        <div class="seg" id="segDiff"><button data-v="chill">Chill · 45s</button><button data-v="normal" class="on">Normal · 28s</button><button data-v="blitz">Blitz · 15s</button></div></div>
+    </div>
+    <button class="startbtn" id="startbtn">Start the quiz →</button>
+    <div class="bestline" id="bestline"></div>
+  </div>
+
+  <div id="quiz" style="display:none">
+    <div class="meta"><span id="cat-label"></span><span class="prog" id="prog"></span></div>
+    <div class="bar"><i id="barfill"></i></div>
+    <div class="hud">
+      <span class="pts"><span id="ptsval">0</span><small>pts</small></span>
+      <span class="streak off" id="streak">🔥 0</span>
+      <span class="spacer"></span>
+      <button class="lifeline" id="lifeline">50 / 50</button>
+      <span class="timer" id="timer"><span class="secs" id="secs">–</span><span class="tbar"><i id="tbar"></i></span></span>
+    </div>
+    <div class="chip" id="chip"></div>
+    <div class="q" id="qtext"></div>
+    <div id="answers"></div>
+    <div class="expl" id="expl">
+      <div class="verdict" id="verdict"></div>
+      <p id="etext"></p>
+      <div class="src" id="esrc"></div>
+      <button class="nextbtn" id="nextbtn">Next question</button>
+    </div>
+  </div>
+
+  <div class="end" id="end">
+    <div class="eyebrow">Your result</div>
+    <div class="score"><em id="fscore">0</em><span class="of"> / 20 correct</span></div>
+    <div class="verd" id="ptsline"></div>
+    <div class="bestnote" id="bestnote"></div>
+    <div class="persona"><div class="pname" id="pname"></div><div class="pdesc" id="pdesc"></div></div>
+    <div class="breakdown" id="breakdown">
+      <div class="bcell" id="cellMarket"><div class="v" id="bmarket">–</div><div class="l">Market parameters</div></div>
+      <div class="bcell" id="cellIssuer"><div class="v" id="bissuer">–</div><div class="l">Issuers &amp; products</div></div>
+    </div>
+    <div class="grid-share">
+      <div class="grid-emoji" id="gridEmoji"></div>
+      <div class="share-row">
+        <button class="sbtn x" id="shareX">Share on X</button>
+        <button class="sbtn" id="copyBtn">Copy result</button>
+        <button class="sbtn" id="cardBtn">Download card</button>
+      </div>
+    </div>
+    <details class="review"><summary>Review all 20 answers ↓</summary><div id="reviewList"></div></details>
+    <div class="endbtns">
+      <button class="nextbtn" id="retake">Play again</button>
+      <button class="linkbtn" id="changeCfg">Change settings</button>
+    </div>
+    <canvas id="cardCanvas" width="1200" height="630" style="display:none"></canvas>
+  </div>
+
+  <footer>
+    <span class="ft-left"><a href="https://www.r3.com" target="_blank" rel="noopener noreferrer" class="r3logo" aria-label="R3 – visit r3.com"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 65.947 50" role="img" aria-label="R3"><g transform="translate(0)"><path d="M131.744,58.572a4.2,4.2,0,1,1-4.2-4.183,4.194,4.194,0,0,1,4.2,4.183" transform="translate(-65.797 -29.588)" fill="#e52328"/><path d="M65.062,17.759l5.7-8.258V1.135H52.6L46.822,9.5H60.529L53.472,19.72l4.2,7.245A8.463,8.463,0,1,1,53.421,34.3H45.014A16.92,16.92,0,1,0,65.062,17.759" transform="translate(-24.139 -1.135)" fill="#010101"/><path d="M17.315,1.136A16.881,16.881,0,0,0,8.842,3.4V1.136H.416V34.3H8.842V17.949h.007a8.445,8.445,0,0,1,8.466-8.423h0L20.138,9.5l5.777-8.366Z" transform="translate(-0.416 -1.136)" fill="#010101"/></g></svg></a>Prepared by <a href="https://pl.linkedin.com/in/mishablank" target="_blank" rel="noopener noreferrer" class="mblink">Mike Blank</a> · sources cited per answer</span>
+    <span id="hint"><kbd>1</kbd>–<kbd>4</kbd> answer · <kbd>Enter</kbd> next</span>
+  </footer>
+</div>
+
+<script>
+/* Question bank – c: 'market' | 'issuer'. a[0] is always correct (shuffled at render). */
+const BANK=[
+/* ================= MARKET PARAMETERS (22) ================= */
+{c:'market', q:'Distributed (free-float) tokenized RWA value in May 2026, per RWA.xyz-based counts:',
+ a:['$31.4B','$12.8B','$58.9B','$94.2B'],
+ e:'Distributed value hit $31.4B – up from ~$21.5B at the start of 2026 and roughly 5× the start of 2025. It is the most-quoted "headline" number, and also the narrowest definition.',
+ s:'Binance Research · May 2026 (RWA.xyz data)'},
+{c:'market', q:'BeInCrypto’s "full settlement layer" – the widest of its three market measurements – is roughly:',
+ a:['$695B','$150B','$340B','$1.2T'],
+ e:'BeInCrypto × rwa.xyz frame the market in three layers: ~$60B of core tokenized assets, a ~$695B full settlement layer, and ~$8T of monthly settlement volume. Same market, three answers.',
+ s:'BeInCrypto × rwa.xyz · Jun 2026'},
+{c:'market', q:'Pantera’s ~$321B "State of Tokenization" figure scores 542 tokenized assets across how many asset classes?',
+ a:['11','5','17','24'],
+ e:'Pantera scored 542 assets across 11 asset classes – the broadest current-market count in the folder, and ~10× the free-float figure because it includes stablecoins and the full tokenized universe.',
+ s:'Pantera Capital · May 2026'},
+{c:'market', q:'CoinGecko tracked tokenized RWAs (ex-stablecoins) growing to $19.3B by Q1 2026 – from what base in early 2025?',
+ a:['$5.42B','$1.1B','$9.8B','$14.6B'],
+ e:'From $5.42B in early 2025 to $19.3B by Q1 2026 – a ~3.6× move in about a year, on the narrowest definition in the set.',
+ s:'CoinGecko RWA Report · May 2026'},
+{c:'market', q:'Tokenized assets’ current penetration of their $300T+ addressable base – the one figure every desk agrees on – is roughly:',
+ a:['0.01% (~1 basis point)','0.1%','1%','3%'],
+ e:'Roughly one basis point. It is the single number the banks, consultancies and crypto desks all share – the argument is entirely about the slope from here.',
+ s:'Binance Research, Citi, BCG (concurring) · 2026'},
+{c:'market', q:'The highest widely-cited 2030 tokenization forecast – $14T – was published by:',
+ a:['BCG','Citi','McKinsey','Standard Chartered'],
+ e:'BCG’s Global Asset Management Report carries the top of the range: $14T by 2030, using the broadest RWA definition including funds. The lowest headline is Securitize × Keyrock at $400B – a ~35× gap.',
+ s:'BCG Global Asset Management Report · Apr 2026'},
+{c:'market', q:'BCG’s tokenization projection for 2035 – the longest-dated figure in the folder – is:',
+ a:['$55T','$20T','$35T','$80T'],
+ e:'$14T by 2030, $55T by 2035. On BCG’s definition, tokenization would rival today’s entire US equity market within a decade.',
+ s:'BCG Global Asset Management Report · Apr 2026'},
+{c:'market', q:'Standard Chartered projects tokenized assets active in DeFi will reach ~$2.7T by 2030 – implying growth of roughly:',
+ a:['~37×','~8×','~15×','~90×'],
+ e:'Geoffrey Kendrick’s note calls for ~37× growth in DeFi-active tokenized assets by 2030, alongside ~$4T of tokenized assets on public blockchains by 2028 – the strongest public-chain bet from any bank.',
+ s:'Standard Chartered Digital Assets Research · May 2026'},
+{c:'market', q:'Binance Research’s 2030 base case for the tokenized market is $1.6T. Its conservative and optimistic bookends are:',
+ a:['$320B and $4.8T','$100B and $2T','$500B and $10T','$800B and $6.5T'],
+ e:'The full scenario band runs $320B (conservative) → $1.6T (base) → $4.8T (optimistic), with a $6.78T "exceptional" tail case at 4% penetration. The band is wider than most desks’ entire forecasts.',
+ s:'Binance Research · May–Jun 2026'},
+{c:'market', q:'Citi’s "Tokenization 2030" projects a $5.5T market led by which two asset classes?',
+ a:['Equities and Treasuries','Private credit and real estate','Commodities and funds','Stablecoins and deposits'],
+ e:'Citi’s $5.5T is securities-centric – tokenized equities and Treasuries – driven by DTCC, NYSE and Nasdaq embedding tokenization into core market infrastructure.',
+ s:'Citi Institute / Citi GPS · Jun 2026'},
+{c:'market', q:'PwC projects tokenized fund AUM reaching $715B by 2030 – at what compound annual growth rate?',
+ a:['41%','18%','27%','63%'],
+ e:'A 41% CAGR to $715B by 2030 – for tokenized funds alone. It’s a reminder that several "small" 2030 numbers are really single-vertical forecasts, not whole-market ones.',
+ s:'PwC · Jun 2026'},
+{c:'market', q:'"Represented" tokenized assets – recorded on-chain but not freely transferable – total roughly how much?',
+ a:['$370B','$45B','$120B','$900B'],
+ e:'~$370B: tokenized private credit via transfer agents, institutional repo, bank-platform bond issuance. More than 10× the distributed market – and invisible in most public dashboards.',
+ s:'Binance Research · May 2026'},
+{c:'market', q:'Tokenized U.S. Treasuries – the anchor of the public-chain market – stand at roughly:',
+ a:['~$15B','~$4B','~$28B','~$50B'],
+ e:'~$15B of tokenized Treasuries anchor the ~$31B public-chain market – roughly half of all distributed value sits in Treasury-linked tokens.',
+ s:'21Shares Mid-Year Update · Jun 2026'},
+{c:'market', q:'Tokenized public equities grew through 2025–26 from under $300M to approximately:',
+ a:['$1.5B','$600M','$4B','$8B'],
+ e:'From below $300M at the start of 2025 to ~$1.5B – a ~5× move that made equities the fastest-inflecting category, though still tiny against the largest addressable market of all.',
+ s:'Binance Research · May 2026'},
+{c:'market', q:'Tokenized commodities are almost entirely one metal. Tokenized gold stands at about:',
+ a:['$5.1B','$1.2B','$11B','$800M'],
+ e:'~$5.1B, overwhelmingly gold-backed. Broader commodity tokenization (oil, agriculture) is stuck on custody, storage, delivery and redemption frictions.',
+ s:'Binance Research · May 2026'},
+{c:'market', q:'RWA perpetual futures – synthetic exposure to gold, oil and equities through crypto rails – now trade monthly volumes of:',
+ a:['$100B+','$10B+','$40B+','$500B+'],
+ e:'US$100B+ per month, with Q1 2026 volume alone exceeding all of 2025. Keyrock × Securitize flag perps as the fastest-growing on-chain RWA channel – flow demand running far ahead of spot issuance.',
+ s:'Binance Research · May 2026; Keyrock × Securitize · Apr 2026'},
+{c:'market', q:'DTCC’s tokenization service – the catalyst nearly every desk names – moves to its broader production launch in:',
+ a:['October 2026','July 2026','January 2027','December 2026'],
+ e:'Limited production activity starts July 2026; the broader launch lands October 2026, initially focused on major US equities, ETFs and Treasuries. The DTC subsidiary received SEC no-action relief in December 2025.',
+ s:'Binance Research; BeInCrypto · 2026'},
+{c:'market', q:'Per BeInCrypto × rwa.xyz, how many individual products account for half of the entire $60B core tokenized market?',
+ a:['Five','Twelve','Thirty','Sixty-two'],
+ e:'Five products are half the $60B market: Figure’s HELOC token (~$18.3B – nearly a third of the whole market on its own, though "Represented" and non-transferable on Provenance), Circle’s USYC (~$3.0B), Tether Gold (~$2.7B), BlackRock’s BUIDL (~$2.4B) and Justoken’s JMWH (~$2.2B). Altogether 62 assets hold 88% of value across 7,000+ tracked products.',
+ s:'BeInCrypto × rwa.xyz · Jun 2026'},
+{c:'market', q:'Of the ~$60B core tokenized market, the slice actually accessible to US retail investors is roughly:',
+ a:['$1.7B (~3%)','$12B (~20%)','$30B (~50%)','$45B (~75%)'],
+ e:'Just ~$1.7B – 97% of the market sits outside US retail reach, gated by accreditation, jurisdiction or platform restrictions. The access gap is the report’s most under-discussed finding.',
+ s:'BeInCrypto × rwa.xyz · Jun 2026'},
+{c:'market', q:'What share of tokenized market value shows no weekly transfer activity at all, per BeInCrypto?',
+ a:['56%','12%','29%','80%'],
+ e:'56% of market value doesn’t move in a given week – over half the market is effectively static records rather than circulating assets. Headline AUM overstates live economic activity.',
+ s:'BeInCrypto × rwa.xyz · Jun 2026'},
+{c:'market', q:'The BIS argues stablecoins fail three tests of "sound money." Which trio?',
+ a:['Singleness, elasticity, integrity','Liquidity, solvency, transparency','Speed, cost, finality','Custody, audit, redemption'],
+ e:'Singleness (one money, one price), elasticity (supply that expands on demand) and integrity. The BIS’s answer is tokenized central-bank and commercial-bank money on a unified ledger – not better stablecoins.',
+ s:'BIS Annual Economic Report, Ch. III · Jun 2026'},
+{c:'market', q:'Adjusted stablecoin transfer volume overtook which payment network in 2024 – and is now approaching $8T per month?',
+ a:['Visa','ACH','Fedwire','PayPal'],
+ e:'Adjusted stablecoin volume passed Visa in 2024 and is approaching $8T monthly – on track to overtake ACH next. The settlement layer scaled before the asset layer did.',
+ s:'Artemis data via Binance Research · May 2026'},
+
+/* ================= ISSUERS & PRODUCTS (22) ================= */
+{c:'issuer', q:'Tether’s Q1 2026 attestation reported how much direct + indirect U.S. Treasury exposure backing USDT?',
+ a:['$141B','$77B','$98B','$210B'],
+ e:'$141B of Treasury exposure backing $180B+ of USDT outstanding – which would place Tether among the larger holders of US government debt of any kind, sovereign or private.',
+ s:'Tether Q1 2026 attestation, via Binance Research'},
+{c:'issuer', q:'Circle’s Q1 2026 SEC filing put USDC outstanding at approximately:',
+ a:['$77B','$45B','$110B','$180B'],
+ e:'~$77B of USDC, with reserves held primarily in cash and Treasury instruments – versus $180B+ USDT. The two issuers together embed $200B+ of Treasury-linked exposure on-chain.',
+ s:'Circle Q1 2026 SEC filing, via Binance Research'},
+{c:'issuer', q:'Which bank claims to be the first to issue USD deposit tokens on a public blockchain?',
+ a:['J.P. Morgan','Citi','HSBC','Deutsche Bank'],
+ e:'J.P. Morgan – cited in its own Payments Outlook 2026, whose blockchain chapter also frames tokenization as a ~$400B opportunity for asset management distribution.',
+ s:'J.P. Morgan Payments Outlook 2026 · Apr 2026'},
+{c:'issuer', q:'Binance’s Pre-IPO perpetuals hit $2.5B in cumulative volume within how many days of launch?',
+ a:['18 days','3 days','45 days','90 days'],
+ e:'$2.5B in 18 days, with 88–92% of participants from emerging markets and more than half of users trading under 1,000 USDT per trade – retail flow, not institutional.',
+ s:'Binance Research · Jun 2026'},
+{c:'issuer', q:'The minimum ticket to get SpaceX pre-IPO price exposure via perps – versus $500K–$1M through traditional channels – is roughly:',
+ a:['$10','$100','$1,000','$10,000'],
+ e:'~$10 on SPCXUSDT versus a $500K–$1M traditional pre-IPO allocation floor: an access gap of four to five orders of magnitude, not a few percentage points.',
+ s:'Binance Research · Jun 2026'},
+{c:'issuer', q:'Less than three weeks after launch, SPCXUSDT’s normalized liquidity efficiency (Amihud ILLIQ) came within what margin of BNB’s?',
+ a:['9%','35%','60%','2×  worse'],
+ e:'Within 9% (0.000299 vs 0.000275) – a brand-new pre-IPO contract matching the liquidity microstructure of one of crypto’s most mature assets. ~$3.64M of flow moves its price 1%.',
+ s:'Binance Research · Jun 2026'},
+{c:'issuer', q:'SpaceX’s June 2026 IPO (~$75B of proceeds) was nearly 3× the previous record – held by:',
+ a:['Saudi Aramco ($25.6B, 2019)','Alibaba ($25B, 2014)','Facebook ($16B, 2012)','Visa ($17.9B, 2008)'],
+ e:'Saudi Aramco’s $25.6B in 2019. SpaceX’s ~$75B raise at a ~$1.77T valuation exceeded the Facebook, Alibaba and Visa IPOs combined.',
+ s:'Binance Research · Jun 2026'},
+{c:'issuer', q:'Over a 65.5-hour weekend market closure, tokenized SPCXB independently discovered a +6.5% move. How close was it to SPCX’s Monday open?',
+ a:['Within 9 basis points','Within 1.5%','Within 4%','It overshot by 12%'],
+ e:'SPCXB marked $171.65 at 09:29; SPCX opened at $171.81 one minute later – 9 bps apart. The tokenized venue pre-discovered the entire weekend gap and the regulated open validated it.',
+ s:'Binance Research · Jun 2026'},
+{c:'issuer', q:'The median trade size for Binance tokenized stocks (bStocks) is:',
+ a:['$18.81','$95.24','$680','$1,240'],
+ e:'$18.81 median (vs $95.24 average) against an average unit price of ~$680 – which is why 93% of all bStock trades are fractional. $680 is several months’ wages in much of the emerging world.',
+ s:'Binance Research · Jun 2026'},
+{c:'issuer', q:'What share of all bStock trades involve less than one whole share?',
+ a:['93%','50%','71%','25%'],
+ e:'93% – fractional ownership isn’t a nice-to-have feature; it is the participation model. ~80% of tokenized-stock activity on the platform comes from emerging-market users.',
+ s:'Binance Research · Jun 2026'},
+{c:'issuer', q:'A portfolio with a 5% Bitcoin allocation (2020–2026) improved its Sharpe ratio from 0.52 to:',
+ a:['0.63','0.55','0.78','0.91'],
+ e:'0.52 → 0.63 – a 22% better risk-adjusted return, with cumulative returns of 82% vs 60% for the no-BTC portfolio. The diversification pitch behind the exchange "super-app" thesis.',
+ s:'Binance Research · Jun 2026'},
+{c:'issuer', q:'Which sector captured roughly one-third of all fund inflows in early Binance stock-trading data – at 3.3× the volume of the runner-up?',
+ a:['Semiconductors & Equipment','Software & Services','Banks','Energy'],
+ e:'Semiconductors & Equipment, with Software & Services a distant second. AI-related themes took over 70% of total inflows – EM retail buying the AI capex cycle through tokenized rails.',
+ s:'Binance Research · Jun 2026'},
+{c:'issuer', q:'Nomura / Laser Digital’s 2026 survey of Japanese institutions covered 518 respondents. What share expressed interest in tokenized assets?',
+ a:['65%','25%','45%','88%'],
+ e:'65% interested in tokenized assets and 63% in stablecoins (citing tokenized-securities settlement among use cases) – from one of the most conservative institutional investor bases in the world.',
+ s:'Nomura / Laser Digital survey · Apr 2026'},
+{c:'issuer', q:'PwC Strategy&’s Crypto Survey 2026 (2,500 retail investors, five countries) found what share open to tokenized investment products?',
+ a:['Over 75%','About 30%','About 50%','Over 90%'],
+ e:'Over 75% – fielded March–April 2026 across the US, Germany, Saudi Arabia, the UAE and the Netherlands, right after a market correction. Retail conviction held through the drawdown.',
+ s:'PwC Strategy& Crypto Survey · Jun 2026'},
+{c:'issuer', q:'Securitize × Keyrock’s "$400T Future" report identifies the fastest-growing on-chain RWA channel as:',
+ a:['Perpetual futures on RWAs','Tokenized money-market funds','Tokenized real estate','Wrapped Treasury ETFs'],
+ e:'RWA perpetuals – synthetic exposure grew faster than spot issuance. Their spot-market forecast: ~$29B today to $400B by 2030 across five asset classes, the most conservative headline in the folder.',
+ s:'Securitize × Keyrock · Apr 2026'},
+{c:'issuer', q:'a16z’s estimate of the private-unicorn universe that public-market investors largely cannot touch:',
+ a:['~1,300 unicorns worth ~$4.7T','~400 unicorns worth ~$1T','~2,500 unicorns worth ~$9T','~800 unicorns worth ~$2.3T'],
+ e:'~1,300 private unicorns, ~$4.7T of aggregate value. With companies staying private longer, that’s the structural gap tokenized pre-IPO vehicles are aimed at.',
+ s:'a16z estimate, cited in Binance Research · May 2026'},
+{c:'issuer', q:'Per Apollo data, the median age of a company at IPO rose across 2024–25 from 8 years to:',
+ a:['14 years','10 years','19 years','25 years'],
+ e:'8 → 14 years. Combined with Altrata’s finding that 87% of US firms with $100M+ revenue are private, most value creation now happens before retail can participate.',
+ s:'Apollo / Altrata, via Binance Research · May 2026'},
+{c:'issuer', q:'What share of all stablecoin transfer volume is estimated to be bot- or agent-driven?',
+ a:['76%','15%','40%','95%'],
+ e:'76% – with 17,000+ agents launched since 2025 and ~19% of on-chain activity now automated. ERC-8004 ("Know-Your-Agent") is the identity standard emerging around it.',
+ s:'Binance Research · May 2026'},
+{c:'issuer', q:'The average cost a stablecoin rail removes from an emerging-market cross-border transaction:',
+ a:['~3.6% plus ~$40 in fixed fees','~1% plus ~$5','~10% flat','~$100 flat'],
+ e:'~3.6% average off-ramp cost plus ~$40 of fixed fees (SWIFT minimums ~$20) – versus fractions of a cent on-chain. For a $200 remittance that’s the difference between participating and not.',
+ s:'Binance Research · May 2026'},
+{c:'issuer', q:'Emerging markets’ share of Binance’s user base grew from 49% in 2020 to what by 2026?',
+ a:['77%','58%','65%','91%'],
+ e:'77% – and 73% of all stablecoin "savers" (users holding ≥half their portfolio in stablecoins) are EM-based. The savings-account use case grew from 4% of users in 2020 to 28% in 2026.',
+ s:'Binance Research · May 2026'},
+{c:'issuer', q:'SPCX pre-IPO perps’ weekend trading volume runs at what share of weekday levels – versus 0% for traditional equity markets?',
+ a:['74%','20%','45%','100%'],
+ e:'74% – and weekend daily active users actually exceed weekday DAU by 8%, a signature of retail participation during leisure hours. Traditional pre-IPO channels are fully dark on weekends.',
+ s:'Binance Research · Jun 2026'},
+{c:'issuer', q:'The DTC’s tokenization pilot for custodied US securities is initially being built on which network?',
+ a:['Canton Network','Ethereum','Solana','Avalanche'],
+ e:'Canton – the permissioned network that also explains 21Shares’ $31B-vs-$350B measurement gap. The DTC received SEC no-action relief in December 2025; the pilot launches in H2 2026.',
+ s:'BeInCrypto × rwa.xyz · Jun 2026'},
+
+/* ================= HIGHER / LOWER ================= */
+{c:'issuer', type:'hl', q:'Bigger tokenized product by value?',
+ left:{label:'Circle USYC', val:2.96}, right:{label:'BlackRock BUIDL', val:2.42},
+ e:'Circle’s USYC (~$2.96B across just 44 addresses) edges BlackRock’s BUIDL (~$2.42B, 109 addresses). Both are dwarfed by Figure’s $18.3B HELOC token.',
+ s:'BeInCrypto × rwa.xyz · Jun 2026'},
+{c:'issuer', type:'hl', q:'Which raised more at its IPO?',
+ left:{label:'SpaceX (2026)', val:75}, right:{label:'Saudi Aramco (2019)', val:25.6},
+ e:'SpaceX’s ~$75B June 2026 raise was nearly 3× Saudi Aramco’s $25.6B (2019), the prior record.',
+ s:'Binance Research · Jun 2026'},
+{c:'market', type:'hl', q:'Larger 2030 tokenization forecast?',
+ left:{label:'BCG', val:14000}, right:{label:'Citi', val:5500},
+ e:'BCG’s $14T (broadest definition, incl. funds) tops Citi’s $5.5T (tokenized securities). The full field spans $400B to $14T on the same horizon.',
+ s:'BCG · Apr 2026; Citi · Jun 2026'},
+{c:'market', type:'hl', q:'Bigger tokenized category today?',
+ left:{label:'Tokenized Treasuries', val:15}, right:{label:'Tokenized gold', val:5.1},
+ e:'Tokenized US Treasuries (~$15B) are roughly 3× tokenized gold (~$5.1B). Treasuries anchor about half of all distributed value.',
+ s:'Binance Research · May 2026'},
+
+/* ================= GUESS THE NUMBER ================= */
+{c:'market', type:'slider', q:'Guess the core tokenized RWA market size (ex-stablecoins), May 2026:',
+ answer:60, min:0, max:200, step:1, dec:0, suffix:'B', tol:0.15,
+ e:'~$60B of core tokenized assets across 7,000+ products. Add stablecoins and it is ~$360B; add settlement volume and it is ~$695B.',
+ s:'BeInCrypto × rwa.xyz · Jun 2026'},
+{c:'market', type:'slider', q:'Guess Citi’s 2030 tokenized-securities forecast:',
+ answer:5.5, min:0, max:20, step:0.1, dec:1, suffix:'T', tol:0.2,
+ e:'Citi projects $5.5T of tokenized securities by 2030, led by equities and Treasuries.',
+ s:'Citi Institute · Jun 2026'},
+{c:'issuer', type:'slider', q:'Guess the median trade size for Binance tokenized stocks (bStocks):',
+ answer:18.81, min:0, max:200, step:1, dec:0, suffix:'', tol:0.3,
+ e:'$18.81 median versus a ~$680 average unit price – 93% of bStock trades are fractional.',
+ s:'Binance Research · Jun 2026'},
+{c:'issuer', type:'slider', q:'Guess Tether’s Q1 2026 U.S. Treasury exposure backing USDT:',
+ answer:141, min:0, max:300, step:1, dec:0, suffix:'B', tol:0.15,
+ e:'$141B of Treasury exposure backing $180B+ of USDT – among the larger holders of US government debt anywhere.',
+ s:'Tether attestation via Binance Research'},
+
+/* ================= ORDER BY SIZE ================= */
+{c:'market', type:'order', q:'Order these 2030 forecasts, largest first:',
+ items:[{label:'BCG', val:14000},{label:'Citi', val:5500},{label:'Standard Chartered (2028)', val:4000},{label:'Binance base', val:1600}],
+ e:'BCG $14T > Citi $5.5T > Standard Chartered ~$4T (by 2028) > Binance base $1.6T – a ~9× spread on the same five-year horizon.',
+ s:'Cross-study synthesis · 2026'},
+{c:'market', type:'order', q:'Order today’s market-size estimates, largest first:',
+ items:[{label:'BeInCrypto full layer', val:695},{label:'Pantera', val:321},{label:'RWA.xyz free-float', val:31.4},{label:'CoinGecko', val:19.3}],
+ e:'The same market: $695B (full settlement layer) > $321B (Pantera, incl. stablecoins) > $31.4B (RWA.xyz free-float) > $19.3B (CoinGecko). Definitions, not facts, drive the 36× spread.',
+ s:'Cross-study synthesis · 2026'},
+{c:'issuer', type:'order', q:'Order these top products by value, largest first:',
+ items:[{label:'Figure HELOC', val:18.3},{label:'Circle USYC', val:3.0},{label:'Tether Gold', val:2.7},{label:'BlackRock BUIDL', val:2.4}],
+ e:'Figure’s HELOC ($18.3B) dwarfs the rest: Circle USYC ~$3.0B > Tether Gold ~$2.7B > BlackRock BUIDL ~$2.4B. One home-equity product is ~a third of the market.',
+ s:'BeInCrypto × rwa.xyz · Jun 2026'},
+{c:'issuer', type:'order', q:'Order tokenized asset classes by value, largest first:',
+ items:[{label:'Asset-backed credit', val:23.7},{label:'US Treasuries', val:15.0},{label:'Commodities', val:8.3},{label:'Corporate credit', val:2.2}],
+ e:'Asset-backed credit ($23.7B, led by Figure’s HELOC) > US Treasuries ($15B) > Commodities ($8.3B, mostly gold) > Corporate credit ($2.2B).',
+ s:'BeInCrypto × rwa.xyz · Jun 2026'},
+
+/* ================= CASTLE LABS (Jun 2026) ================= */
+{c:'market', q:'Castle Labs tracks a ~$28B tokenized RWA market. How much of it is actually deployed in DeFi?',
+ a:['~$3B (~10%)','~$14B (~50%)','~$8B (~28%)','~$300M (~1%)'],
+ e:'Only ~$3B – 90% of tokenized RWAs sit idle as pure exposure, blocked by KYC restrictions and slow redemptions. Castle pegs the active market at $28.2B (peak $31.8B), up ~500% from $4.3B in January 2025 – yet another answer to "how big is the market."',
+ s:'Castle Labs · Jun 2026'},
+{c:'market', q:'Which RWA category has the highest relative DeFi utilisation?',
+ a:['Reinsurance','Tokenized Treasuries','Tokenized gold','Public equities'],
+ e:'Reinsurance – the smallest class at $370M, but $310M of it is deployed in DeFi. Treasuries manage ~6%, gold ~5.3%, private credit 52%. Reinsurance is also the highest-yielding category (7–15%; OnRe’s ONyc yields 11.8%) and genuinely uncorrelated with crypto.',
+ s:'Castle Labs · Jun 2026'},
+{c:'market', q:'All tokenized precious metals other than gold – silver, platinum and the rest – add up to roughly:',
+ a:['Under $50M','~$500M','~$1.2B','~$2.5B'],
+ e:'Under $50M combined, against a $5.34B commodities category. Tether Gold alone is ~$3B – tokenized "commodities" is really just tokenized gold.',
+ s:'Castle Labs · Jun 2026'},
+{c:'market', q:'Tokenized public equities grew ~170% YTD, per Castle Labs. Roughly how many distinct tokenized stock products exist?',
+ a:['~500','~60','~150','~2,000'],
+ e:'~500 products, yet barely $2B in combined value and just $103M in DeFi TVL. Compare Public Debt: ~90 products but ~$17B – nearly 60% of the whole market.',
+ s:'Castle Labs · Jun 2026'},
+{c:'issuer', q:'Grove’s "Basin" instant-redemption product – launched May 2026 with BlackRock and Janus Henderson – provides how much daily liquidity?',
+ a:['Up to $1B','Up to $50M','Up to $250M','Up to $10B'],
+ e:'Up to $1B a day, targeting institutions that can’t use permissionless solver auctions. It joins a new redemption stack: Redstone Settle (KYC’d solver auctions, Apr 2026) and Upshift Clear (T+0 USDC at a 50 bps fee, May 2026).',
+ s:'Castle Labs · Jun 2026'},
+{c:'issuer', q:'Why can’t ERC-3643 compliance tokens (used by KKR, Apollo, Hamilton Lane) sit directly in Aave or Uniswap?',
+ a:['Pool addresses aren’t KYC-verified, so transfers to them are rejected','Gas costs are prohibitive','Oracle updates are too slow','The SEC prohibits it outright'],
+ e:'ERC-3643 enforces a KYC whitelist at the token level – and DeFi pool addresses are non-KYC’d, so transfers simply fail. Only compliance-aware wrappers (like Ember’s sACRED) can bridge the gap, adding a wrapper counterparty-risk layer.',
+ s:'Castle Labs · Jun 2026'},
+{c:'issuer', q:'After acquiring Tokeny (creator of ERC-3643), fund administrator Apex Group committed to tokenizing how much by June 2027?',
+ a:['$100B','$10B','$500B','$1T'],
+ e:'$100B – from a firm administering over $3T in traditional assets. Tokeny’s T-REX ledger (March 2026) acts as the canonical compliance reference chain for ERC-3643 tokens across networks.',
+ s:'Castle Labs · Jun 2026'},
+{c:'issuer', q:'The only large-scale EU-regulated tokenized money-market fund suite onchain is run by:',
+ a:['Spiko','BlackRock','Franklin Templeton','Amundi'],
+ e:'Spiko – a French-law SICAV supervised by the AMF, with $1.46B across four funds (EU and US T-bills, plus overnight-swap funds with Amundi as delegated manager).',
+ s:'Castle Labs · Jun 2026'},
+{c:'issuer', q:'The largest tokenized private-equity product, BOSS ($102M), represents shares of what?',
+ a:['A Swiss IT-services SME (Boss Info AG)','A US shale-gas operator','A pre-IPO AI lab','A Singapore shipping line'],
+ e:'Boss Info AG, a Swiss IT SME – and its main DeFi use is as collateral for Frankencoin to mint ZCHF, a Swiss-franc stablecoin. All of tokenized PE/VC totals just $181M across 14 products.',
+ s:'Castle Labs · Jun 2026'},
+{c:'market', type:'hl', q:'Bigger tokenized asset class today?',
+ left:{label:'Private credit', val:4.23}, right:{label:'Public equities', val:2.0},
+ e:'Private credit ($4.23B, 52% of it deployed in DeFi) is still twice tokenized equities ($2B across ~500 products) – though equities are growing ~170% YTD versus ~60% for public debt.',
+ s:'Castle Labs · Jun 2026'},
+{c:'issuer', type:'slider', q:'Guess Securitize’s tokenized TVL (BUIDL, ACRED, HLSCOPE and more):',
+ answer:4.4, min:0, max:20, step:0.1, dec:1, suffix:'B', tol:0.2,
+ e:'$4.4B – the dominant US-regulated tokenization platform, SEC-registered as both broker-dealer and transfer agent, with KYC and transfer restrictions enforced at the smart-contract level.',
+ s:'Castle Labs · Jun 2026'},
+{c:'market', type:'order', q:'Order the RWA long tail, largest first:',
+ items:[{label:'Public equities', val:2.0},{label:'Reinsurance', val:0.37},{label:'PE / VC', val:0.181},{label:'Real estate', val:0.096}],
+ e:'Equities $2B > reinsurance $370M > PE/VC $181M > real estate $96M. Real estate – forecast for years as tokenization’s killer use case – is the smallest tracked category of all.',
+ s:'Castle Labs · Jun 2026'},
+];
+
+/* ================= engine ================= */
+const $=id=>document.getElementById(id);
+const REDUCE = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+const N_TOTAL=20;
+const DIFF={chill:45, normal:28, blitz:15};
+const cfg={mode:'random', cat:'mixed', diff:'normal'};
+
+/* rng (seeded in daily mode) */
+let rng=Math.random;
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+function hashStr(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}return h>>>0;}
+function todayKey(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+
+/* number formatting */
+function fmtB(v){ if(v>=1000){ const t=v/1000; return '$'+(t>=10?t.toFixed(0):(+t.toFixed(2)).toString())+'T'; } return '$'+((+v.toFixed(2)).toString())+'B'; }
+function sfmt(q,v){ const n=+v, dec=q.dec||0; const s=Number.isInteger(n)?n.toString():n.toFixed(dec); return (q.prefix||'$')+s+(q.suffix||''); }
+
+/* sound (muted by default) */
+let soundOn = localStorage.getItem('rwaquiz_sound')==='1';
+let actx=null;
+function ensureCtx(){ if(!actx){ try{ actx=new (window.AudioContext||window.webkitAudioContext)(); }catch(e){} } }
+function beep(freqs,dur,type,vol){ if(!soundOn) return; ensureCtx(); if(!actx) return; const now=actx.currentTime;
+  (Array.isArray(freqs)?freqs:[freqs]).forEach((f,i)=>{ const o=actx.createOscillator(),g=actx.createGain(); o.type=type||'sine'; o.frequency.value=f;
+    const t=now+i*0.08; g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(vol||0.13,t+0.02); g.gain.exponentialRampToValueAtTime(0.0001,t+(dur||0.18));
+    o.connect(g); g.connect(actx.destination); o.start(t); o.stop(t+(dur||0.18)+0.03); }); }
+const SFX={ correct:()=>beep([660,880,1180],0.16,'sine',0.12), wrong:()=>beep([180,120],0.24,'sawtooth',0.08),
+  tick:()=>beep([1300],0.04,'square',0.045), win:()=>beep([523,659,784,1047],0.24,'triangle',0.14) };
+function updateSoundBtn(){ const b=$('soundtog'); b.textContent=soundOn?'♪ Sound on':'♪ Sound off'; b.setAttribute('aria-pressed',soundOn?'true':'false'); }
+
+/* confetti + point floaters */
+function burstConfetti(el,count){ if(REDUCE||!el) return; const colors=['#C44A36','#4F7A54','#7A6E4F','#F5E69A','#E52328','#1A1816'];
+  const r=el.getBoundingClientRect(), cx=r.left+r.width*0.5, cy=r.top+r.height*0.5, n=count||34;
+  for(let i=0;i<n;i++){ const p=document.createElement('div'); p.className='confetti-piece';
+    const size=6+Math.random()*6, ang=Math.random()*Math.PI*2, spread=50+Math.random()*200;
+    p.style.left=cx+'px'; p.style.top=cy+'px'; p.style.width=size+'px'; p.style.height=size+'px';
+    p.style.background=colors[(Math.random()*colors.length)|0]; p.style.borderRadius=Math.random()<0.4?'50%':'2px';
+    p.style.setProperty('--tx',(Math.cos(ang)*spread)+'px'); p.style.setProperty('--ty0',(-(50+Math.random()*150))+'px');
+    p.style.setProperty('--tyf',(150+Math.random()*280)+'px'); p.style.setProperty('--rot',((Math.random()*4-2)*360)+'deg');
+    p.style.setProperty('--dur',(0.9+Math.random()*0.7)+'s'); document.body.appendChild(p); p.addEventListener('animationend',function(){p.remove();}); } }
+function floatPts(el,txt){ if(REDUCE||!el) return; const r=el.getBoundingClientRect(); const f=document.createElement('div'); f.className='ptfloat';
+  f.textContent=txt; f.style.left=(r.left+r.width/2)+'px'; f.style.top=(r.top-6)+'px'; document.body.appendChild(f); f.addEventListener('animationend',()=>f.remove()); }
+
+/* state */
+let quiz=[], idx=0, correctCount=0, points=0, streak=0, maxStreak=0, catCorrect={market:0,issuer:0}, catAsked={market:0,issuer:0}, results=[], answered=false, lifelineUsed=false;
+let timerId=null, remaining=0, duration=0, lastTick=-1, orderPicks=[];
+
+/* build */
+function drawCat(cat,n){ const pool=BANK.filter(q=>q.c===cat);
+  const specials=shuffle(pool.filter(q=>q.type&&q.type!=='mc').slice());
+  const mc=shuffle(pool.filter(q=>!q.type||q.type==='mc').slice());
+  const wantSpecial=Math.min(specials.length, Math.max(2, Math.round(n*0.3)));
+  const chosen=specials.slice(0,wantSpecial).concat(mc, specials.slice(wantSpecial));
+  return shuffle(chosen.slice(0,n)); }
+function prepare(q){ if(!q.type||q.type==='mc'){ const opts=q.a.map((t,k)=>({t,ok:k===0})); return {...q,type:'mc',opts:shuffle(opts.slice())}; }
+  if(q.type==='hl'){ return {...q, sides:shuffle([{...q.left},{...q.right}])}; }
+  if(q.type==='order'){ return {...q, shuffledItems:shuffle(q.items.slice())}; }
+  return {...q}; }
+function build(){
+  rng = cfg.mode==='daily' ? mulberry32(hashStr('rwa-'+todayKey())) : Math.random;
+  const picked = cfg.cat==='mixed' ? drawCat('market',10).concat(drawCat('issuer',10)) : drawCat(cfg.cat, N_TOTAL);
+  quiz = shuffle(picked).map(prepare);
+  idx=0; correctCount=0; points=0; streak=0; maxStreak=0; catCorrect={market:0,issuer:0}; catAsked={market:0,issuer:0}; results=[]; answered=false; lifelineUsed=false;
+  quiz.forEach(q=>catAsked[q.c]++);
+  $('end').classList.remove('show'); $('intro').style.display='none'; $('quiz').style.display='block';
+  $('ptsval').textContent='0'; updateStreak(); render();
+}
+
+/* fit question to <=2 rows */
+function fitQuestion(){ const q=$('qtext'); if(!q) return; q.style.fontSize=''; let size=parseFloat(getComputedStyle(q).fontSize); q.style.fontSize=size+'px'; let g=0;
+  while(q.offsetHeight>size*1.2*2+2 && size>17 && g<48){ size-=0.5; q.style.fontSize=size+'px'; g++; } }
+function fitHeadline(){ const h=document.querySelector('#intro h1'); if(!h) return; h.style.fontSize=''; let size=parseFloat(getComputedStyle(h).fontSize); h.style.fontSize=size+'px'; let g=0;
+  while(h.offsetHeight>size*1.04*2+3 && size>30 && g<60){ size-=1; h.style.fontSize=size+'px'; g++; } }
+
+/* render */
+const HINTS={mc:'<kbd>1</kbd>–<kbd>4</kbd> answer · <kbd>Enter</kbd> next', hl:'tap a side · <kbd>Enter</kbd> next', slider:'drag, then lock in', order:'tap in order, largest first'};
+function render(){ const q=quiz[idx];
+  $('cat-label').textContent = q.c==='market'?'Defining the market':'Issuers & products';
+  $('prog').textContent=String(idx+1).padStart(2,'0')+' / '+N_TOTAL;
+  $('barfill').style.width=(idx/N_TOTAL*100)+'%';
+  const chip=$('chip'); chip.className='chip '+q.c; chip.textContent=q.c==='market'?'Market parameters':'Issuers & products';
+  $('qtext').textContent=q.q; fitQuestion();
+  const ll=$('lifeline'); ll.style.display=q.type==='mc'?'':'none'; ll.disabled=lifelineUsed||q.type!=='mc';
+  const hint=$('hint'); if(hint) hint.innerHTML=HINTS[q.type]||HINTS.mc;
+  const box=$('answers'); box.innerHTML='';
+  if(q.type==='mc') renderMC(q,box); else if(q.type==='hl') renderHL(q,box); else if(q.type==='slider') renderSlider(q,box); else if(q.type==='order') renderOrder(q,box);
+  $('expl').classList.remove('show'); answered=false; startTimer(); }
+function renderMC(q,box){ box.className='opts'; q.opts.forEach((o,k)=>{ const b=document.createElement('button'); b.className='opt';
+  b.innerHTML='<span class="key">'+(k+1)+'</span><span class="fig">'+o.t+'</span>'; b.addEventListener('click',()=>pickMC(k)); box.appendChild(b); }); }
+function renderHL(q,box){ box.className='hl'; const mk=side=>{ const b=document.createElement('button'); b.className='hlbtn'; b.dataset.val=side.val;
+  b.innerHTML='<div class="lab">'+side.label+'</div><div class="val">'+fmtB(side.val)+'</div>'; b.addEventListener('click',()=>pickHL(side,b)); return b; };
+  box.appendChild(mk(q.sides[0])); const vs=document.createElement('div'); vs.className='vs'; vs.textContent='vs'; box.appendChild(vs); box.appendChild(mk(q.sides[1])); }
+function renderSlider(q,box){ box.className='slider'; const mid=Math.round(((q.min+q.max)/2)/q.step)*q.step;
+  const val=document.createElement('div'); val.className='val'; val.textContent=sfmt(q,mid);
+  const inp=document.createElement('input'); inp.type='range'; inp.min=q.min; inp.max=q.max; inp.step=q.step; inp.value=mid;
+  inp.addEventListener('input',()=>{ val.textContent=sfmt(q,+inp.value); });
+  const scale=document.createElement('div'); scale.className='scale'; scale.innerHTML='<span>'+sfmt(q,q.min)+'</span><span>'+sfmt(q,q.max)+'</span>';
+  const rev=document.createElement('div'); rev.className='reveal';
+  const lock=document.createElement('button'); lock.className='nextbtn lockbtn'; lock.textContent='Lock in guess'; lock.addEventListener('click',submitSlider);
+  box.appendChild(val); box.appendChild(inp); box.appendChild(scale); box.appendChild(lock); box.appendChild(rev); }
+function renderOrder(q,box){ box.className='order'; orderPicks=[]; const h=document.createElement('div'); h.className='orderhint'; h.textContent='Tap the boxes in order, largest first.'; box.appendChild(h);
+  q.shuffledItems.forEach(it=>{ const b=document.createElement('button'); b.className='ordi'; b.dataset.label=it.label;
+    b.innerHTML='<span class="rank"></span><span class="lab">'+it.label+'</span><span class="val"></span>'; b.addEventListener('click',()=>orderPick(it,b)); box.appendChild(b); }); }
+
+/* timer */
+function startTimer(){ clearInterval(timerId); duration=DIFF[cfg.diff]; remaining=duration; lastTick=-1;
+  const t=$('timer'); t.classList.remove('low'); $('secs').textContent=Math.ceil(remaining); $('tbar').style.width='100%';
+  const start=performance.now();
+  timerId=setInterval(()=>{ remaining=duration-(performance.now()-start)/1000;
+    if(remaining<=0){ remaining=0; clearInterval(timerId); $('secs').textContent='0'; $('tbar').style.width='0%'; timeUp(); return; }
+    $('secs').textContent=Math.ceil(remaining); $('tbar').style.width=(remaining/duration*100)+'%';
+    if(remaining<=6) t.classList.add('low');
+    if(remaining<=5){ const s=Math.ceil(remaining); if(s!==lastTick){ lastTick=s; SFX.tick(); } }
+  },100); }
+function stopTimer(){ clearInterval(timerId); }
+
+/* answer handlers */
+function pickMC(k){ if(answered) return; const q=quiz[idx], btns=[...$('answers').children]; const ok=q.opts[k].ok; let cb=null;
+  btns.forEach((b,i)=>{ b.disabled=true; if(q.opts[i].ok){ b.classList.add('correct'); cb=b; } else if(i===k) b.classList.add('wrong'); else b.classList.add('dim'); });
+  if(ok){ if(cb){ cb.classList.add('pop'); burstConfetti(cb, window.innerWidth<600?20:32); } } else { btns[k].classList.add('shake'); if(cb) cb.classList.add('reveal'); }
+  settle(ok); }
+function pickHL(chosen,btn){ if(answered) return; const q=quiz[idx]; const hi=Math.max(q.left.val,q.right.val); const ok=chosen.val===hi;
+  [...$('answers').querySelectorAll('.hlbtn')].forEach(b=>{ b.disabled=true; b.classList.add('revealed'); if(parseFloat(b.dataset.val)===hi) b.classList.add('correct'); });
+  if(ok){ btn.classList.add('pop'); burstConfetti(btn,30); } else { btn.classList.add('wrong','shake'); }
+  settle(ok); }
+function submitSlider(){ if(answered) return; const q=quiz[idx]; const inp=$('answers').querySelector('input'); const guess=+inp.value;
+  const diff=Math.abs(guess-q.answer)/(q.answer||1); const ok=diff<=q.tol; const close=Math.round((1-Math.min(diff,1))*100);
+  const val=$('answers').querySelector('.val'); val.classList.add(ok?'acc':'miss'); val.textContent=sfmt(q,guess);
+  const rev=$('answers').querySelector('.reveal'); rev.classList.add('show'); rev.innerHTML='Actual: <b>'+sfmt(q,q.answer)+'</b> · your guess '+sfmt(q,guess)+' ('+close+'% close)';
+  inp.disabled=true; const lb=$('answers').querySelector('.lockbtn'); if(lb) lb.disabled=true; if(ok) burstConfetti(val,30); settle(ok); }
+function orderPick(it,btn){ if(answered||btn.classList.contains('picked')) return; orderPicks.push(it); btn.classList.add('picked'); btn.querySelector('.rank').textContent=orderPicks.length;
+  if(orderPicks.length===quiz[idx].items.length) submitOrder(); }
+function submitOrder(){ if(answered) return; const q=quiz[idx]; const co=q.items.slice().sort((a,b)=>b.val-a.val); const ok=orderPicks.every((p,i)=>p.label===co[i].label);
+  [...$('answers').querySelectorAll('.ordi')].forEach(b=>{ b.disabled=true; b.classList.add('revealed'); const lab=b.dataset.label; const it=q.items.find(x=>x.label===lab);
+    b.querySelector('.val').textContent=fmtB(it.val); const cp=co.findIndex(x=>x.label===lab), pp=orderPicks.findIndex(p=>p.label===lab);
+    b.querySelector('.rank').textContent=cp+1; b.classList.add(cp===pp?'good':'bad'); });
+  if(ok) burstConfetti($('answers'),34); settle(ok); }
+
+/* timeout reveal + common settle */
+function timeUp(){ if(answered) return; revealTimeout(); settle(false,true); }
+function revealTimeout(){ const q=quiz[idx], box=$('answers');
+  if(q.type==='mc'){ [...box.children].forEach((b,i)=>{ b.disabled=true; if(q.opts[i].ok) b.classList.add('correct','reveal'); else b.classList.add('dim'); }); }
+  else if(q.type==='hl'){ const hi=Math.max(q.left.val,q.right.val); box.querySelectorAll('.hlbtn').forEach(b=>{ b.disabled=true; b.classList.add('revealed'); if(parseFloat(b.dataset.val)===hi) b.classList.add('correct'); }); }
+  else if(q.type==='slider'){ const inp=box.querySelector('input'); if(inp) inp.disabled=true; const lb=box.querySelector('.lockbtn'); if(lb) lb.disabled=true; const rv=box.querySelector('.reveal'); rv.classList.add('show'); rv.innerHTML='Actual: <b>'+sfmt(q,q.answer)+'</b> · time ran out'; }
+  else if(q.type==='order'){ const co=q.items.slice().sort((a,b)=>b.val-a.val); box.querySelectorAll('.ordi').forEach(b=>{ b.disabled=true; b.classList.add('revealed'); const it=q.items.find(x=>x.label===b.dataset.label); b.querySelector('.val').textContent=fmtB(it.val); b.querySelector('.rank').textContent=co.findIndex(x=>x.label===b.dataset.label)+1; }); } }
+const RIGHTWORDS=['Correct','Nailed it','Sharp','Exactly','Spot on'];
+function settle(correct, timeout){ if(answered) return; answered=true; stopTimer(); const q=quiz[idx]; let gained=0;
+  if(correct){ correctCount++; catCorrect[q.c]++; streak++; if(streak>maxStreak) maxStreak=streak;
+    const speed=Math.round(120*(remaining/duration)); const mult=1+0.1*Math.min(streak-1,10); gained=Math.round((100+speed)*mult); points+=gained; SFX.correct(); }
+  else { streak=0; SFX.wrong(); }
+  results.push({q, correct});
+  $('ptsval').textContent=points.toLocaleString(); if(gained>0) floatPts($('ptsval'),'+'+gained); updateStreak();
+  if(correct && (streak===3||streak===5||streak===10||streak>=15)) burstConfetti($('streak'),24);
+  $('verdict').textContent = timeout?'Time!':(correct?RIGHTWORDS[(Math.random()*RIGHTWORDS.length)|0]:'Not quite');
+  $('verdict').className='verdict '+(correct?'right':'wrongv')+' vpop';
+  $('etext').textContent=q.e; $('esrc').textContent='Source: '+q.s;
+  $('nextbtn').textContent = idx===N_TOTAL-1 ? 'See your result' : 'Next question';
+  $('expl').classList.add('show'); $('barfill').style.width=((idx+1)/N_TOTAL*100)+'%'; $('lifeline').disabled=true; }
+function updateStreak(){ const s=$('streak'); s.textContent='🔥 '+streak; s.classList.toggle('off',streak===0); s.classList.remove('bump'); void s.offsetWidth; if(streak>0) s.classList.add('bump'); }
+function next(){ if(!answered) return; if(idx<N_TOTAL-1){ idx++; render(); window.scrollTo({top:0,behavior:'smooth'}); } else finish(); }
+
+/* end screen */
+function persona(){ const c=correctCount, tilt=catCorrect.market-catCorrect.issuer; let name;
+  if(c>=18) name='The Insider'; else if(c>=15) name='The Allocator'; else if(c>=11) name='Directionally Correct'; else if(c>=6) name='The Skimmer'; else name='The Tourist';
+  const base={'The Insider':'You could have written Part 1 – near-perfect on the fine print most people skim.',
+    'The Allocator':'Institutional-grade. You would survive a due-diligence call on tokenization.',
+    'Directionally Correct':'You have the shape of the market right, like most 2030 forecasts – just fuzzy on the decimals.',
+    'The Skimmer':'You have read the executive summaries. The data underneath is still forming.',
+    'The Tourist':'The reports are in the folder. Start with the README and come back.'};
+  const lean = Math.abs(tilt)>=3 ? (tilt>0?' You read the macro cold; issuer fine print is the gap.':' You know the issuers cold; market definitions are the gap.') : '';
+  return {name, desc:base[name]+lean}; }
+function gridStr(){ let s=''; results.forEach((r,i)=>{ s+=r.correct?'🟩':'🟥'; if((i+1)%5===0 && i<results.length-1) s+='\n'; }); return s; }
+function shareText(){ return 'R3 RWA Market Quiz – '+correctCount+'/20 · '+persona().name+'\n'+gridStr()+'\n'+points.toLocaleString()+' pts · best streak '+maxStreak; }
+function countUp(el,target,suffix){ if(REDUCE){ el.textContent=target.toLocaleString()+suffix; return; } const dur=900,st=performance.now();
+  (function step(now){ const p=Math.min(1,(now-st)/dur); el.textContent=Math.round(target*(1-Math.pow(1-p,3))).toLocaleString()+suffix; if(p<1) requestAnimationFrame(step); })(performance.now()); }
+function buildReview(){ const list=$('reviewList'); list.innerHTML=''; results.forEach((r,i)=>{ const q=r.q; let ans;
+  if(q.type==='mc') ans=q.a[0]; else if(q.type==='hl') ans=(q.left.val>q.right.val?q.left.label:q.right.label)+' ('+fmtB(Math.max(q.left.val,q.right.val))+')';
+  else if(q.type==='slider') ans=sfmt(q,q.answer); else ans=q.items.slice().sort((a,b)=>b.val-a.val).map(x=>x.label).join(' > ');
+  const d=document.createElement('div'); d.className='rev-item';
+  d.innerHTML='<div class="rq"><span class="mark '+(r.correct?'ok':'no')+'">'+(r.correct?'✓':'✗')+'</span>'+(i+1)+'. '+q.q+'</div><div class="ra">Answer: <b>'+ans+'</b> · '+q.s+'</div>'; list.appendChild(d); }); }
+function handleBest(){ const prev=+(localStorage.getItem('rwaquiz_best_pts')||0); const bn=$('bestnote');
+  if(points>prev && points>0){ localStorage.setItem('rwaquiz_best_pts',points); bn.innerHTML='<b>New best!</b> Previous best '+prev.toLocaleString()+' pts.'; }
+  else { bn.textContent = prev>0 ? ('Your best: '+prev.toLocaleString()+' pts.') : ''; }
+  localStorage.setItem('rwaquiz_played', (+(localStorage.getItem('rwaquiz_played')||0)+1)); }
+function finish(){ stopTimer(); $('quiz').style.display='none'; $('intro').style.display='none';
+  $('fscore').textContent=correctCount; countUp($('ptsline'),points,' pts');
+  $('cellMarket').style.display=catAsked.market?'':'none'; $('cellIssuer').style.display=catAsked.issuer?'':'none';
+  $('bmarket').textContent=catCorrect.market+' / '+catAsked.market; $('bissuer').textContent=catCorrect.issuer+' / '+catAsked.issuer;
+  const per=persona(); $('pname').textContent=per.name; $('pdesc').textContent=per.desc;
+  $('gridEmoji').textContent=gridStr(); buildReview(); handleBest();
+  $('end').classList.add('show'); window.scrollTo({top:0,behavior:'smooth'});
+  if(correctCount>=14){ SFX.win(); setTimeout(()=>burstConfetti($('fscore'),72),320); } }
+
+/* share + PNG card */
+function flashBtn(b,txt){ const o=b.dataset.o||b.textContent; b.dataset.o=o; b.textContent=txt; b.classList.add('copied'); setTimeout(()=>{ b.textContent=o; b.classList.remove('copied'); },1600); }
+const R3SVG='<svg xmlns="http://www.w3.org/2000/svg" width="66" height="50" viewBox="0 0 65.947 50"><path d="M131.744,58.572a4.2,4.2,0,1,1-4.2-4.183,4.194,4.194,0,0,1,4.2,4.183" transform="translate(-65.797 -29.588)" fill="#e52328"/><path d="M65.062,17.759l5.7-8.258V1.135H52.6L46.822,9.5H60.529L53.472,19.72l4.2,7.245A8.463,8.463,0,1,1,53.421,34.3H45.014A16.92,16.92,0,1,0,65.062,17.759" transform="translate(-24.139 -1.135)" fill="#010101"/><path d="M17.315,1.136A16.881,16.881,0,0,0,8.842,3.4V1.136H.416V34.3H8.842V17.949h.007a8.445,8.445,0,0,1,8.466-8.423h0L20.138,9.5l5.777-8.366Z" transform="translate(-0.416 -1.136)" fill="#010101"/></svg>';
+function rrect(ctx,x,y,w,h,r){ ctx.beginPath(); ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r); ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath(); }
+function makeCard(){ const cv=$('cardCanvas'), ctx=cv.getContext('2d'), W=1200, H=630; const logoH=64, logoW=64*(65.947/50); const img=new Image();
+  const draw=()=>{ ctx.fillStyle='#F2EBDD'; ctx.fillRect(0,0,W,H); ctx.strokeStyle='#D9D1C0'; ctx.lineWidth=2; ctx.strokeRect(24,24,W-48,H-48);
+    ctx.textBaseline='top'; ctx.fillStyle='#C44A36'; ctx.font='700 22px Inter, sans-serif'; ctx.fillText('R W A   M A R K E T   Q U I Z', 72, 74);
+    ctx.fillStyle='#1A1816'; ctx.font='500 150px Fraunces, Georgia, serif'; ctx.fillText(correctCount+' / 20', 66, 118);
+    ctx.font='italic 46px Fraunces, Georgia, serif'; ctx.fillText(persona().name, 72, 300);
+    ctx.fillStyle='#6B6359'; ctx.font='600 24px Inter, sans-serif'; ctx.fillText(points.toLocaleString()+' pts   ·   best streak '+maxStreak, 72, 372);
+    let x=72, y=442; const sz=34, gap=10; results.forEach((r,i)=>{ ctx.fillStyle=r.correct?'#4F7A54':'#C44A36'; rrect(ctx,x,y,sz,sz,6); ctx.fill(); x+=sz+gap; if((i+1)%10===0){ x=72; y+=sz+gap; } });
+    ctx.fillStyle='#6B6359'; ctx.font='600 22px Inter, sans-serif'; ctx.fillText('r3.com', 72, H-64);
+    try{ ctx.drawImage(img, W-72-logoW, 74, logoW, logoH); }catch(e){}
+    cv.toBlob(b=>{ if(!b) return; const a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download='rwa-quiz-'+correctCount+'-of-20.png'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),4000); },'image/png'); };
+  const go=()=>{ (document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve()).then(draw); };
+  img.onload=go; img.onerror=go; img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(R3SVG); }
+
+/* config + wiring */
+function seg(id,key){ $(id).addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; cfg[key]=b.dataset.v; [...e.currentTarget.children].forEach(c=>c.classList.toggle('on',c===b)); if(key==='mode') updateBest(); }); }
+function updateBest(){ const best=+(localStorage.getItem('rwaquiz_best_pts')||0), played=+(localStorage.getItem('rwaquiz_played')||0); const bl=$('bestline');
+  let s = best>0 ? ('Your best: <b>'+best.toLocaleString()+' pts</b>'+(played?(' · '+played+' plays'):'')) : '';
+  if(cfg.mode==='daily') s += (s?' · ':'')+'daily set for '+todayKey()+' – same 20 for everyone today'; bl.innerHTML=s; }
+seg('segMode','mode'); seg('segCat','cat'); seg('segDiff','diff');
+$('soundtog').addEventListener('click',()=>{ soundOn=!soundOn; localStorage.setItem('rwaquiz_sound',soundOn?'1':'0'); updateSoundBtn(); if(soundOn){ ensureCtx(); beep([880],0.12,'sine',0.12); } });
+$('startbtn').addEventListener('click',()=>{ if(soundOn) ensureCtx(); build(); });
+$('nextbtn').addEventListener('click',next);
+$('retake').addEventListener('click',()=>{ $('end').classList.remove('show'); build(); });
+$('changeCfg').addEventListener('click',()=>{ $('end').classList.remove('show'); $('quiz').style.display='none'; $('intro').style.display='block'; updateBest(); fitHeadline(); window.scrollTo({top:0,behavior:'smooth'}); });
+$('lifeline').addEventListener('click',()=>{ if(lifelineUsed||answered) return; const q=quiz[idx]; if(q.type!=='mc') return; lifelineUsed=true; $('lifeline').disabled=true;
+  const btns=[...$('answers').children]; const wrong=[]; q.opts.forEach((o,i)=>{ if(!o.ok) wrong.push(i); }); shuffle(wrong); wrong.slice(0,2).forEach(i=>{ btns[i].classList.add('dim'); btns[i].disabled=true; }); });
+$('shareX').addEventListener('click',()=>{ const text=shareText()+'\n\nTest yourself:'; window.open('https://twitter.com/intent/tweet?text='+encodeURIComponent(text)+'&url='+encodeURIComponent(location.href),'_blank','noopener'); });
+$('copyBtn').addEventListener('click',async()=>{ const t=shareText()+'\n'+location.href; try{ await navigator.clipboard.writeText(t); }catch(e){ const ta=document.createElement('textarea'); ta.value=t; document.body.appendChild(ta); ta.select(); try{document.execCommand('copy');}catch(_){}
+  ta.remove(); } flashBtn($('copyBtn'),'Copied!'); });
+$('cardBtn').addEventListener('click',()=>{ makeCard(); flashBtn($('cardBtn'),'Saved ↓'); });
+document.addEventListener('keydown',e=>{ if($('end').classList.contains('show')||$('intro').style.display!=='none') return; const q=quiz[idx]; if(!q) return;
+  if(!answered){ if(q.type==='mc' && e.key>='1' && e.key<='4'){ const b=$('answers').children[+e.key-1]; if(b && !b.disabled) pickMC(+e.key-1); }
+    else if(q.type==='hl' && (e.key==='1'||e.key==='2')){ const b=$('answers').querySelectorAll('.hlbtn')[+e.key-1]; if(b) b.click(); } }
+  else if(e.key==='Enter'||e.key===' '){ e.preventDefault(); next(); } });
+updateSoundBtn(); updateBest(); fitHeadline();
+if(document.fonts && document.fonts.ready){ document.fonts.ready.then(function(){ fitQuestion(); fitHeadline(); }); }
+window.addEventListener('resize', function(){ fitQuestion(); fitHeadline(); });
+</script>
+</body>
+</html>
