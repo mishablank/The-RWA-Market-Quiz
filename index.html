@@ -114,9 +114,16 @@
   .missed h3{font-size:11px; letter-spacing:.15em; text-transform:uppercase; color:var(--label); font-weight:700; margin-bottom:12px}
   .missed li{list-style:none; padding:10px 0; border-bottom:1px solid var(--rule); font-size:14px; color:#4a443c}
   .missed li b{color:var(--ink)}
-  footer{margin-top:70px; padding-top:22px; border-top:1px solid var(--rule); align-items:center;
+  footer{margin-top:70px; padding-top:24px; border-top:1px solid var(--rule)}
+  .cover-meta{display:grid; grid-template-columns:repeat(5,1fr); gap:24px 20px}
+  .cover-meta .col h4{font-family:var(--sans); font-size:11px; letter-spacing:.18em; text-transform:uppercase;
+    color:var(--label); font-weight:500; margin-bottom:6px}
+  .cover-meta .col p{font-family:var(--serif); font-size:16px; line-height:1.35; color:var(--ink)}
+  .cover-meta .col a{color:var(--ink); text-decoration:none; border-bottom:1px solid var(--accent)}
+  .ft-utility{margin-top:28px; padding-top:16px; border-top:1px solid var(--rule); align-items:center;
     font-size:12px; color:var(--muted); display:flex; justify-content:space-between; flex-wrap:wrap; gap:14px}
   .ft-left{display:inline-flex; align-items:center; gap:14px}
+  @media(max-width:640px){.cover-meta{grid-template-columns:repeat(2,1fr); gap:22px 24px}}
   kbd{font-family:var(--sans); font-size:10px; border:1px solid var(--rule); border-radius:3px; padding:1px 5px; color:var(--muted)}
 
   /* ===== config / intro ===== */
@@ -296,8 +303,17 @@
   </div>
 
   <footer>
-    <span class="ft-left"><a href="https://www.r3.com" target="_blank" rel="noopener noreferrer" class="r3logo" aria-label="R3 – visit r3.com"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 65.947 50" role="img" aria-label="R3"><g transform="translate(0)"><path d="M131.744,58.572a4.2,4.2,0,1,1-4.2-4.183,4.194,4.194,0,0,1,4.2,4.183" transform="translate(-65.797 -29.588)" fill="#e52328"/><path d="M65.062,17.759l5.7-8.258V1.135H52.6L46.822,9.5H60.529L53.472,19.72l4.2,7.245A8.463,8.463,0,1,1,53.421,34.3H45.014A16.92,16.92,0,1,0,65.062,17.759" transform="translate(-24.139 -1.135)" fill="#010101"/><path d="M17.315,1.136A16.881,16.881,0,0,0,8.842,3.4V1.136H.416V34.3H8.842V17.949h.007a8.445,8.445,0,0,1,8.466-8.423h0L20.138,9.5l5.777-8.366Z" transform="translate(-0.416 -1.136)" fill="#010101"/></g></svg></a>Prepared by <a href="https://pl.linkedin.com/in/mishablank" target="_blank" rel="noopener noreferrer" class="mblink">Mike Blank</a> · sources cited per answer</span>
-    <span id="hint"><kbd>1</kbd>–<kbd>4</kbd> answer · <kbd>Enter</kbd> next</span>
+    <div class="cover-meta">
+      <div class="col"><h4>Author</h4><p><a href="https://pl.linkedin.com/in/mishablank" target="_blank" rel="noopener noreferrer">Mike Blank</a></p></div>
+      <div class="col"><h4>As of</h4><p>Jun 2026</p></div>
+      <div class="col"><h4>Sources</h4><p>Cited per answer</p></div>
+      <div class="col"><h4>Scope</h4><p>Market &amp; issuers</p></div>
+      <div class="col"><h4>Field</h4><p>68 questions</p></div>
+    </div>
+    <div class="ft-utility">
+      <span class="ft-left"><a href="https://www.r3.com" target="_blank" rel="noopener noreferrer" class="r3logo" aria-label="R3 – visit r3.com"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 65.947 50" role="img" aria-label="R3"><g transform="translate(0)"><path d="M131.744,58.572a4.2,4.2,0,1,1-4.2-4.183,4.194,4.194,0,0,1,4.2,4.183" transform="translate(-65.797 -29.588)" fill="#e52328"/><path d="M65.062,17.759l5.7-8.258V1.135H52.6L46.822,9.5H60.529L53.472,19.72l4.2,7.245A8.463,8.463,0,1,1,53.421,34.3H45.014A16.92,16.92,0,1,0,65.062,17.759" transform="translate(-24.139 -1.135)" fill="#010101"/><path d="M17.315,1.136A16.881,16.881,0,0,0,8.842,3.4V1.136H.416V34.3H8.842V17.949h.007a8.445,8.445,0,0,1,8.466-8.423h0L20.138,9.5l5.777-8.366Z" transform="translate(-0.416 -1.136)" fill="#010101"/></g></svg></a></span>
+      <span id="hint"><kbd>1</kbd>–<kbd>4</kbd> answer · <kbd>Enter</kbd> next</span>
+    </div>
   </footer>
 </div>
 
