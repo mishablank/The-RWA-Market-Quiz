@@ -241,9 +241,9 @@
   <div class="topbar"><span>RWA Reports · Knowledge Check</span><button class="soundtog" id="soundtog" aria-pressed="false">♪ Sound off</button></div>
 
   <div id="intro">
-    <div class="eyebrow">RWA Research · December 2026 edition</div>
+    <div class="eyebrow" id="edition">RWA Research · Dec 2026 archive</div>
     <h1>How well do you know RWAs?<br><span class="it">Twenty questions</span><span class="dot">.</span></h1>
-    <p class="dek">Why can two reports disagree on the size of the market? Can you cash out a tokenized fund on Christmas Day? Beat the clock, then check the evidence behind each answer.</p>
+    <p class="dek">How big is the market for tokenized assets? Which funds can you redeem on time? Test your answers against published research and check the source after each question.</p>
     <div class="config">
       <div class="cfg-row"><span class="cfg-label">Mode</span>
         <div class="seg" id="segMode"><button data-v="random" class="on">Random 20</button><button data-v="daily">Daily challenge</button></div></div>
@@ -306,10 +306,10 @@
   <footer>
     <div class="cover-meta">
       <div class="col"><h4>Author</h4><p><a href="https://pl.linkedin.com/in/mishablank" target="_blank" rel="noopener noreferrer">Mike Blank</a></p></div>
-      <div class="col"><h4>As of</h4><p>22 Dec 2026</p></div>
+      <div class="col"><h4>Research</h4><p id="published">22 Dec 2026</p></div>
       <div class="col"><h4>Sources</h4><p><a href="https://rwaresearch.info/" target="_blank" rel="noopener noreferrer">RWA Research</a></p></div>
       <div class="col"><h4>Scope</h4><p>Market &amp; issuers</p></div>
-      <div class="col"><h4>Field</h4><p>80 questions</p></div>
+      <div class="col"><h4>Field</h4><p id="field">80 questions</p></div>
     </div>
     <div class="ft-utility">
       <span class="ft-left"><a href="https://www.r3.com" target="_blank" rel="noopener noreferrer" class="r3logo" aria-label="R3 – visit r3.com"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 65.947 50" role="img" aria-label="R3"><g transform="translate(0)"><path d="M131.744,58.572a4.2,4.2,0,1,1-4.2-4.183,4.194,4.194,0,0,1,4.2,4.183" transform="translate(-65.797 -29.588)" fill="#e52328"/><path d="M65.062,17.759l5.7-8.258V1.135H52.6L46.822,9.5H60.529L53.472,19.72l4.2,7.245A8.463,8.463,0,1,1,53.421,34.3H45.014A16.92,16.92,0,1,0,65.062,17.759" transform="translate(-24.139 -1.135)" fill="#010101"/><path d="M17.315,1.136A16.881,16.881,0,0,0,8.842,3.4V1.136H.416V34.3H8.842V17.949h.007a8.445,8.445,0,0,1,8.466-8.423h0L20.138,9.5l5.777-8.366Z" transform="translate(-0.416 -1.136)" fill="#010101"/></g></svg></a></span>
@@ -320,7 +320,7 @@
 
 <script>
 /* Question bank – c: 'market' | 'issuer'. a[0] is always correct (shuffled at render). */
-const BANK=[
+const ARCHIVE=[
 /* ================= DECEMBER 2026 ================= */
 {c:'market', type:'hl', q:'Which report gave the larger estimate for the tokenized market?',
  left:{label:'Birdeye · 5 Dec', val:50.4}, right:{label:'The Block · 30 Nov', val:41.2},
@@ -656,6 +656,18 @@ const BANK=[
  s:'Castle Labs · Jun 2026'},
 ];
 
+function buildBank({research,market}){
+  const retained=ARCHIVE.filter(q=>{
+    if(market && q.ref==='#start') return false;
+    if(!research) return true;
+    return !q.ref?.startsWith('#claim-') && !['research#forecast','research#denominator',
+      '#treasury-shift','#volume','#funds','#auto'].includes(q.ref);
+  });
+  return retained.concat(research?.questions||[],market?.questions||[]);
+}
+const edition=/* published edition */null;
+let BANK=edition ? buildBank(edition) : ARCHIVE;
+
 /* ================= engine ================= */
 const $=id=>document.getElementById(id);
 const REDUCE = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -708,7 +720,11 @@ function drawCat(cat,n){ const pool=BANK.filter(q=>q.c===cat);
   const specials=shuffle(pool.filter(q=>q.type&&q.type!=='mc').slice());
   const mc=shuffle(pool.filter(q=>!q.type||q.type==='mc').slice());
   const wantSpecial=Math.min(specials.length, Math.max(2, Math.round(n*0.3)));
-  const chosen=specials.slice(0,wantSpecial).concat(mc, specials.slice(wantSpecial));
+  // Reserve a place for the newest research, a dashboard reading and a historical example.
+  const latest=mc.filter(q=>q.date && !q.reading).reduce((d,q)=>q.date>d?q.date:d,'');
+  const priority=[mc.find(q=>latest && q.date===latest && !q.reading),
+    mc.find(q=>q.reading),mc.find(q=>!q.date)].filter(Boolean);
+  const chosen=specials.slice(0,wantSpecial).concat(priority,mc.filter(q=>!priority.includes(q)),specials.slice(wantSpecial));
   return shuffle(chosen.slice(0,n)); }
 function prepare(q){ if(!q.type||q.type==='mc'){ const opts=q.a.map((t,k)=>({t,ok:k===0})); return {...q,type:'mc',opts:shuffle(opts.slice())}; }
   if(q.type==='hl'){ return {...q, sides:shuffle([{...q.left},{...q.right}])}; }
@@ -744,9 +760,9 @@ function render(){ const q=quiz[idx];
   if(q.type==='mc') renderMC(q,box); else if(q.type==='hl') renderHL(q,box); else if(q.type==='slider') renderSlider(q,box); else if(q.type==='order') renderOrder(q,box);
   $('expl').classList.remove('show'); answered=false; startTimer(); }
 function renderMC(q,box){ box.className='opts'; q.opts.forEach((o,k)=>{ const b=document.createElement('button'); b.className='opt';
-  b.innerHTML='<span class="key">'+(k+1)+'</span><span class="fig">'+o.t+'</span>'; b.addEventListener('click',()=>pickMC(k)); box.appendChild(b); }); }
+  b.innerHTML='<span class="key">'+(k+1)+'</span><span class="fig"></span>'; b.lastChild.textContent=o.t; b.addEventListener('click',()=>pickMC(k)); box.appendChild(b); }); }
 function renderHL(q,box){ box.className='hl'; const mk=side=>{ const b=document.createElement('button'); b.className='hlbtn'; b.dataset.val=side.val;
-  b.innerHTML='<div class="lab">'+side.label+'</div><div class="val">'+fmtB(side.val)+'</div>'; b.addEventListener('click',()=>pickHL(side,b)); return b; };
+  b.innerHTML='<div class="lab"></div><div class="val">'+fmtB(side.val)+'</div>'; b.firstChild.textContent=side.label; b.addEventListener('click',()=>pickHL(side,b)); return b; };
   box.appendChild(mk(q.sides[0])); const vs=document.createElement('div'); vs.className='vs'; vs.textContent='vs'; box.appendChild(vs); box.appendChild(mk(q.sides[1])); }
 function renderSlider(q,box){ box.className='slider'; const mid=Math.round(((q.min+q.max)/2)/q.step)*q.step;
   const val=document.createElement('div'); val.className='val'; val.textContent=sfmt(q,mid);
@@ -758,7 +774,7 @@ function renderSlider(q,box){ box.className='slider'; const mid=Math.round(((q.m
   box.appendChild(val); box.appendChild(inp); box.appendChild(scale); box.appendChild(lock); box.appendChild(rev); }
 function renderOrder(q,box){ box.className='order'; orderPicks=[]; const h=document.createElement('div'); h.className='orderhint'; h.textContent='Tap the boxes in order, largest first.'; box.appendChild(h);
   q.shuffledItems.forEach(it=>{ const b=document.createElement('button'); b.className='ordi'; b.dataset.label=it.label;
-    b.innerHTML='<span class="rank"></span><span class="lab">'+it.label+'</span><span class="val"></span>'; b.addEventListener('click',()=>orderPick(it,b)); box.appendChild(b); }); }
+    b.innerHTML='<span class="rank"></span><span class="lab"></span><span class="val"></span>'; b.querySelector('.lab').textContent=it.label; b.addEventListener('click',()=>orderPick(it,b)); box.appendChild(b); }); }
 
 /* timer */
 function startTimer(){ clearInterval(timerId); duration=DIFF[cfg.diff]; remaining=duration; lastTick=-1;
@@ -842,7 +858,12 @@ function buildReview(){ const list=$('reviewList'); list.innerHTML=''; results.f
   if(q.type==='mc') ans=q.a[0]; else if(q.type==='hl') ans=(q.left.val>q.right.val?q.left.label:q.right.label)+' ('+fmtB(Math.max(q.left.val,q.right.val))+')';
   else if(q.type==='slider') ans=sfmt(q,q.answer); else ans=q.items.slice().sort((a,b)=>b.val-a.val).map(x=>x.label).join(' > ');
   const d=document.createElement('div'); d.className='rev-item';
-  d.innerHTML='<div class="rq"><span class="mark '+(r.correct?'ok':'no')+'">'+(r.correct?'✓':'✗')+'</span>'+(i+1)+'. '+q.q+'</div><div class="ra">Answer: <b>'+ans+'</b> · </div>'; appendSource(d.querySelector('.ra'),q); list.appendChild(d); }); }
+  d.innerHTML='<div class="rq"><span class="mark"></span></div><div class="ra">Answer: <b></b> · </div>';
+  const mark=d.querySelector('.mark');
+  mark.classList.add(r.correct?'ok':'no'); mark.textContent=r.correct?'✓':'✗';
+  d.querySelector('.rq').append((i+1)+'. '+q.q);
+  d.querySelector('b').textContent=ans;
+  appendSource(d.querySelector('.ra'),q); list.appendChild(d); }); }
 function handleBest(){ const prev=+(localStorage.getItem('rwaquiz_best_pts')||0); const bn=$('bestnote');
   if(points>prev && points>0){ localStorage.setItem('rwaquiz_best_pts',points); bn.innerHTML='<b>New best!</b> Previous best '+prev.toLocaleString()+' pts.'; }
   else { bn.textContent = prev>0 ? ('Your best: '+prev.toLocaleString()+' pts.') : ''; }
@@ -877,12 +898,40 @@ function makeCard(){ const cv=$('cardCanvas'), ctx=cv.getContext('2d'), W=1200, 
 function seg(id,key){ $(id).addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; cfg[key]=b.dataset.v; [...e.currentTarget.children].forEach(c=>c.classList.toggle('on',c===b)); if(key==='mode') updateBest(); }); }
 function updateBest(){ const best=+(localStorage.getItem('rwaquiz_best_pts')||0), played=+(localStorage.getItem('rwaquiz_played')||0); const bl=$('bestline');
   let s = best>0 ? ('Your best: <b>'+best.toLocaleString()+' pts</b>'+(played?(' · '+played+' plays'):'')) : '';
-  if(cfg.mode==='daily') s += (s?' · ':'')+'daily set for '+todayKey()+' – same 20 for everyone today'; bl.innerHTML=s; }
+  if(cfg.mode==='daily') s += (s?' · ':'')+'daily set for '+todayKey()+' · same draw for this data edition'; bl.innerHTML=s; }
 seg('segMode','mode'); seg('segCat','cat'); seg('segDiff','diff');
 $('soundtog').addEventListener('click',()=>{ soundOn=!soundOn; localStorage.setItem('rwaquiz_sound',soundOn?'1':'0'); updateSoundBtn(); if(soundOn){ ensureCtx(); beep([880],0.12,'sine',0.12); } });
-$('startbtn').addEventListener('click',()=>{ if(soundOn) ensureCtx(); build(); });
+let checkedAt=Date.now();
+function applyEdition(data){
+  const label=part=>new Date(part.date).toLocaleDateString('en-GB',
+    {day:'numeric',month:'short',year:'numeric',timeZone:'UTC'})+(part.cached?' (saved)':'');
+  BANK=buildBank(data);
+  $('edition').textContent='Research · '+(data.research?label(data.research):'Dec 2026 archive')+
+    ' · Market · '+(data.market?label(data.market):'unavailable');
+  $('published').textContent=data.research?label(data.research):'Dec 2026 archive';
+  $('field').textContent=BANK.length+' questions';
+}
+if(edition) applyEdition(edition);
+async function startRound(){
+  if(soundOn) ensureCtx();
+  if(edition && Date.now()-checkedAt>60000){
+    $('startbtn').disabled=$('retake').disabled=$('changeCfg').disabled=true;
+    try{
+      const response=await fetch('/questions.json',{cache:'no-store',signal:AbortSignal.timeout(6000)});
+      if(!response.ok) throw new Error('Research unavailable');
+      applyEdition(await response.json());
+      checkedAt=Date.now();
+    }catch{
+      $('edition').textContent='Saved questions · Refresh unavailable';
+    }finally{
+      $('startbtn').disabled=$('retake').disabled=$('changeCfg').disabled=false;
+    }
+  }
+  build();
+}
+$('startbtn').addEventListener('click',startRound);
 $('nextbtn').addEventListener('click',next);
-$('retake').addEventListener('click',()=>{ $('end').classList.remove('show'); build(); });
+$('retake').addEventListener('click',startRound);
 $('changeCfg').addEventListener('click',()=>{ $('end').classList.remove('show'); $('quiz').style.display='none'; $('intro').style.display='block'; updateBest(); fitHeadline(); window.scrollTo({top:0,behavior:'smooth'}); });
 $('lifeline').addEventListener('click',()=>{ if(lifelineUsed||answered) return; const q=quiz[idx]; if(q.type!=='mc') return; lifelineUsed=true; $('lifeline').disabled=true;
   const btns=[...$('answers').children]; const wrong=[]; q.opts.forEach((o,i)=>{ if(!o.ok) wrong.push(i); }); shuffle(wrong); wrong.slice(0,2).forEach(i=>{ btns[i].classList.add('dim'); btns[i].disabled=true; }); });
