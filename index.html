@@ -92,6 +92,7 @@
   .expl .verdict{font-size:11px; letter-spacing:.15em; text-transform:uppercase; font-weight:700; margin-bottom:10px}
   .expl .verdict.right{color:var(--good)} .expl .verdict.wrongv{color:var(--accent)}
   .expl p{font-size:15px; color:#4a443c; max-width:64ch}
+  .src a, .ra a{color:inherit; text-underline-offset:3px}
   .expl .src{font-size:12.5px; color:var(--muted); font-style:italic; margin-top:10px}
   .nextbtn{margin-top:26px; font-family:var(--sans); font-size:12px; font-weight:700; letter-spacing:.12em;
     text-transform:uppercase; background:var(--accent); color:#fff; border:0; border-radius:4px;
@@ -240,9 +241,9 @@
   <div class="topbar"><span>RWA Reports · Knowledge Check</span><button class="soundtog" id="soundtog" aria-pressed="false">♪ Sound off</button></div>
 
   <div id="intro">
-    <div class="eyebrow">The RWA Reports folder · Apr–Jun 2026</div>
-    <h1>Five dozen tokenization reports.<br><span class="it">Twenty questions</span><span class="dot">.</span></h1>
-    <p class="dek">Everyone reads the headlines. This is the stuff underneath – the figures that quietly contradict each other, the products nobody can name, the details most people skim right past. There's a clock, so trust your gut and keep the streak alive.</p>
+    <div class="eyebrow">RWA Research · December 2026 edition</div>
+    <h1>How well do you know RWAs?<br><span class="it">Twenty questions</span><span class="dot">.</span></h1>
+    <p class="dek">Why can two reports disagree on the size of the market? Can you cash out a tokenized fund on Christmas Day? Beat the clock, then check the evidence behind each answer.</p>
     <div class="config">
       <div class="cfg-row"><span class="cfg-label">Mode</span>
         <div class="seg" id="segMode"><button data-v="random" class="on">Random 20</button><button data-v="daily">Daily challenge</button></div></div>
@@ -305,10 +306,10 @@
   <footer>
     <div class="cover-meta">
       <div class="col"><h4>Author</h4><p><a href="https://pl.linkedin.com/in/mishablank" target="_blank" rel="noopener noreferrer">Mike Blank</a></p></div>
-      <div class="col"><h4>As of</h4><p>1 Aug 2026</p></div>
-      <div class="col"><h4>Sources</h4><p>Cited per answer</p></div>
+      <div class="col"><h4>As of</h4><p>22 Dec 2026</p></div>
+      <div class="col"><h4>Sources</h4><p><a href="https://rwaresearch.info/" target="_blank" rel="noopener noreferrer">RWA Research</a></p></div>
       <div class="col"><h4>Scope</h4><p>Market &amp; issuers</p></div>
-      <div class="col"><h4>Field</h4><p>68 questions</p></div>
+      <div class="col"><h4>Field</h4><p>80 questions</p></div>
     </div>
     <div class="ft-utility">
       <span class="ft-left"><a href="https://www.r3.com" target="_blank" rel="noopener noreferrer" class="r3logo" aria-label="R3 – visit r3.com"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 65.947 50" role="img" aria-label="R3"><g transform="translate(0)"><path d="M131.744,58.572a4.2,4.2,0,1,1-4.2-4.183,4.194,4.194,0,0,1,4.2,4.183" transform="translate(-65.797 -29.588)" fill="#e52328"/><path d="M65.062,17.759l5.7-8.258V1.135H52.6L46.822,9.5H60.529L53.472,19.72l4.2,7.245A8.463,8.463,0,1,1,53.421,34.3H45.014A16.92,16.92,0,1,0,65.062,17.759" transform="translate(-24.139 -1.135)" fill="#010101"/><path d="M17.315,1.136A16.881,16.881,0,0,0,8.842,3.4V1.136H.416V34.3H8.842V17.949h.007a8.445,8.445,0,0,1,8.466-8.423h0L20.138,9.5l5.777-8.366Z" transform="translate(-0.416 -1.136)" fill="#010101"/></g></svg></a></span>
@@ -320,80 +321,130 @@
 <script>
 /* Question bank – c: 'market' | 'issuer'. a[0] is always correct (shuffled at render). */
 const BANK=[
+/* ================= DECEMBER 2026 ================= */
+{c:'market', type:'hl', q:'Which report gave the larger estimate for the tokenized market?',
+ left:{label:'Birdeye · 5 Dec', val:50.4}, right:{label:'The Block · 30 Nov', val:41.2},
+ e:'Birdeye put the market at $50.4B, up 42% for the year to date. The Block reported $41.2B, up 65%. Birdeye started at $35.4B and combined providers. The Block started at $25B and tracked distributed assets.',
+ s:'Birdeye and The Block · Dec 2026', ref:'research#denominator'},
+{c:'market', q:'What happened to the Treasury share of transferable RWAs from 26 Nov to 21 Dec 2026?',
+ a:['It rose from 34.2% to 36.6%','It fell from 36.6% to 34.2%','It stayed at 34.2%','It rose from 34.2% to 42.0%'],
+ e:'Treasury funds grew from $14.11B to $15.23B while the total rose from $41.27B to $41.59B. That lifted their share by 2.4 percentage points.',
+ s:'RWA.xyz via RWA Research · 21 Dec 2026', ref:'#treasury-shift'},
+{c:'market', q:'Treasuries gained $1.12B while the whole market gained $320M. What happened to everything else combined?',
+ a:['Down $800M','Up $800M','Down $1.44B','Up $320M'],
+ e:'The total already includes Treasuries. Subtract their $1.12B gain from $320M and the rest lost $800M in value between 26 November and 21 December. Price changes can affect that figure too.',
+ s:'RWA Research · 21 Dec 2026', ref:'#treasury-shift'},
+{c:'market', q:'A trader keeps buying and selling the same stock token in one pool. Which figure rises with every trade?',
+ a:['Gross trading volume','Tokens outstanding','Number of active wallets','Net issuance'],
+ e:'A round trip adds two trades even when the trader ends up with no more stock. Birdeye found $5.3B of these trades in four Solana pools across four dates.',
+ s:'Birdeye · 7 Nov 2026, reviewed Dec 2026', ref:'#volume'},
+{c:'market', q:'RWA.xyz’s ledger-only total fell sharply on 22 Dec 2026. What can the reading alone establish?',
+ a:['The reported balance fell','Investors lost that amount','All missing assets were redeemed','The assets moved to public trading'],
+ e:'The ledger-only total fell to $272.42B. RWA Research marked a break in the series because the cause was unclear. Select “Ledger records only” in the snapshot to see the warning.',
+ s:'RWA.xyz via RWA Research · 22 Dec 2026', ref:'#start'},
+{c:'market', q:'A bank tokenizes a customer deposit. Who still owes the customer the money?',
+ a:['The bank that took the deposit','The blockchain validators','The wallet provider','A stablecoin reserve fund'],
+ e:'The token represents a claim on the issuing bank. The bank still owes the depositor even when the account record moves to a blockchain. See “Stablecoins” in the reader guides.',
+ s:'Federal Reserve Bank of St. Louis · 3 Dec 2026', ref:'#guides'},
+{c:'issuer', q:'What did Project Harmonia’s fund ratings assess?',
+ a:['Full redemption on time','The highest expected yield','The issuer’s credit rating','The token’s trading volume'],
+ e:'Particula assessed whether holders of the Solana tokens could redeem in full and on time. A high grade still leaves the investor exposed to changes in the value of the fund’s assets.',
+ s:'Project Harmonia · 21 Dec 2026', ref:'#funds'},
+{c:'issuer', q:'Which three fund tokens on Solana earned AAA redemption grades in December 2026?',
+ a:['BUIDL, VBILL and ULTRA','BUIDL, SWEEP and JAAA','VBILL, JTRSY and HYB','ULTRA, SISF and FACTR'],
+ e:'BUIDL, VBILL and ULTRA earned AAA. Their terms still differ. For example, the December comparison lists a three-day initial hold for VBILL.',
+ s:'Particula · Project Harmonia, 21 Dec 2026', ref:'#funds'},
+{c:'issuer', q:'You transfer BENJI to an approved wallet on Christmas Day. What does that tell you about getting cash?',
+ a:['The fund’s redemption calendar still applies','Cash arrives with the transfer','The wallet must buy your shares','The fund must redeem on holidays'],
+ e:'A wallet transfer changes who holds the shares. To get cash, the holder must request redemption under the fund’s business-day rules. The prospectus generally allows up to seven days after a valid request to send proceeds, subject to exceptions.',
+ s:'Franklin Templeton prospectus · RWA Research, Dec 2026', ref:'#benji'},
+{c:'issuer', q:'In the Figure and Agora auto-loan deal, what received the AA rating?',
+ a:['The senior tranche','Every underlying car loan','The borrowers as a group','The entire issuing company'],
+ e:'S&P assigned AA to the senior tranche of a deal backed by about $200M in auto loans. Junior investors absorb losses first, which protects the senior notes. The loans still carry their original risks.',
+ s:'Agora and Figure · Dec 2026', ref:'#auto'},
+{c:'issuer', q:'How far does the SEC staff’s December WisdomTree position on tokenized ETF shares extend?',
+ a:['To the facts and conditions described','To every ETF on any blockchain','To all tokenized securities','To every product from that issuer'],
+ e:'The staff described when it would refrain from recommending enforcement action. Other issuers need to check how their own arrangements differ.',
+ s:'SEC staff · WisdomTree, 15 Dec 2026', ref:'#ownership'},
+{c:'issuer', q:'Under Equiniti’s proposal, what stays the same when a holder converts shares to tokenized form?',
+ a:['The holder’s rights in the underlying shares','The format of the ownership record','The market price of the shares','The wallet used for transfers'],
+ e:'The proposal changes how the same owner holds the same security. A token that merely tracks the share price can give its holder very different rights.',
+ s:'SEC staff · Equiniti, 18 Dec 2026', ref:'#ownership'},
+
 /* ================= MARKET PARAMETERS (22) ================= */
-{c:'market', q:'Distributed (free-float) tokenized RWA value in May 2026, per RWA.xyz-based counts:',
- a:['$31.4B','$12.8B','$58.9B','$94.2B'],
- e:'Distributed value hit $31.4B – up from ~$21.5B at the start of 2026 and roughly 5× the start of 2025. It is the most-quoted "headline" number, and also the narrowest definition.',
- s:'Binance Research · May 2026 (RWA.xyz data)'},
-{c:'market', q:'BeInCrypto’s "full settlement layer" – the widest of its three market measurements – is roughly:',
+{c:'market', q:'On 21 Dec 2026, how much did RWA.xyz report in transferable assets excluding stablecoins?',
+ a:['$41.59B','$15.23B','$50.4B','$272.9B'],
+ e:'The $41.59B included $15.23B in Treasury funds. RWA.xyz reported stablecoins and ledger-only assets in separate categories.',
+ s:'RWA.xyz · 21 Dec 2026', ref:'#claim-rwaxyz-dec'},
+{c:'market', q:'How large was BeInCrypto’s full settlement layer in its June 2026 report?',
  a:['$695B','$150B','$340B','$1.2T'],
- e:'BeInCrypto × rwa.xyz frame the market in three layers: ~$60B of core tokenized assets, a ~$695B full settlement layer, and ~$8T of monthly settlement volume. Same market, three answers.',
- s:'BeInCrypto × rwa.xyz · Jun 2026'},
-{c:'market', q:'Pantera’s ~$321B "State of Tokenization" figure scores 542 tokenized assets across how many asset classes?',
+ e:'BeInCrypto × rwa.xyz frame the market in three layers: ~$60B of core tokenized assets, a ~$695B full settlement layer, and ~$8T of monthly settlement volume. The first two measure value at a point in time. The third measures activity over a month.',
+ s:'BeInCrypto × rwa.xyz · Jun 2026', ref:'#claim-beincrypto-full-today'},
+{c:'market', q:'In its Q1 2026 report, Pantera scored 542 assets across how many asset classes?',
  a:['11','5','17','24'],
- e:'Pantera scored 542 assets across 11 asset classes – the broadest current-market count in the folder, and ~10× the free-float figure because it includes stablecoins and the full tokenized universe.',
- s:'Pantera Capital · May 2026'},
+ e:'Pantera scored 542 of the 593 assets it tracked across 11 classes. Its $321B estimate included stablecoins. By June, the study covered 671 assets worth about $332B.',
+ s:'Pantera Capital · May and Sep 2026', ref:'#claim-pantera-today-q2'},
 {c:'market', q:'CoinGecko tracked tokenized RWAs (ex-stablecoins) growing to $19.3B by Q1 2026 – from what base in early 2025?',
  a:['$5.42B','$1.1B','$9.8B','$14.6B'],
  e:'From $5.42B in early 2025 to $19.3B by Q1 2026 – a ~3.6× move in about a year, on the narrowest definition in the set.',
- s:'CoinGecko RWA Report · May 2026'},
-{c:'market', q:'Tokenized assets’ current penetration of their $300T+ addressable base – the one figure every desk agrees on – is roughly:',
+ s:'CoinGecko RWA Report · May 2026', ref:'#claim-coingecko-today'},
+{c:'market', q:'A $30B market represents roughly what share of a $300T opportunity?',
  a:['0.01% (~1 basis point)','0.1%','1%','3%'],
- e:'Roughly one basis point. It is the single number the banks, consultancies and crypto desks all share – the argument is entirely about the slope from here.',
- s:'Binance Research, Citi, BCG (concurring) · 2026'},
+ e:'Divide $30B by $300,000B and you get 0.0001. As a percentage, that is 0.01%, or one basis point.',
+ s:'RWA Research · 2026 market comparison'},
 {c:'market', q:'The highest widely-cited 2030 tokenization forecast – $14T – was published by:',
  a:['BCG','Citi','McKinsey','Standard Chartered'],
  e:'BCG’s Global Asset Management Report carries the top of the range: $14T by 2030, using the broadest RWA definition including funds. The lowest headline is Securitize × Keyrock at $400B – a ~35× gap.',
- s:'BCG Global Asset Management Report · Apr 2026'},
-{c:'market', q:'BCG’s tokenization projection for 2035 – the longest-dated figure in the folder – is:',
+ s:'BCG Global Asset Management Report · Apr 2026', ref:'#claim-bcg-2030'},
+{c:'market', q:'How large does BCG project the tokenized market could be in 2035?',
  a:['$55T','$20T','$35T','$80T'],
- e:'$14T by 2030, $55T by 2035. On BCG’s definition, tokenization would rival today’s entire US equity market within a decade.',
- s:'BCG Global Asset Management Report · Apr 2026'},
-{c:'market', q:'Standard Chartered projects tokenized assets active in DeFi will reach ~$2.7T by 2030 – implying growth of roughly:',
- a:['~37×','~8×','~15×','~90×'],
- e:'Geoffrey Kendrick’s note calls for ~37× growth in DeFi-active tokenized assets by 2030, alongside ~$4T of tokenized assets on public blockchains by 2028 – the strongest public-chain bet from any bank.',
- s:'Standard Chartered Digital Assets Research · May 2026'},
-{c:'market', q:'Binance Research’s 2030 base case for the tokenized market is $1.6T. Its conservative and optimistic bookends are:',
- a:['$320B and $4.8T','$100B and $2T','$500B and $10T','$800B and $6.5T'],
- e:'The full scenario band runs $320B (conservative) → $1.6T (base) → $4.8T (optimistic), with a $6.78T "exceptional" tail case at 4% penetration. The band is wider than most desks’ entire forecasts.',
- s:'Binance Research · May–Jun 2026'},
+ e:'$14T by 2030, $55T by 2035. BCG includes funds in its broad definition. Its two projections cover different years.',
+ s:'BCG Global Asset Management Report · Apr 2026', ref:'#claim-bcg-2035'},
+{c:'market', q:'What does Standard Chartered’s $2.7T projection for 2030 measure?',
+ a:['Tokenized and crypto-native assets in DeFi','All transferable RWAs','Tokenized Treasuries alone','Annual stablecoin payments'],
+ e:'Standard Chartered counts assets deployed in decentralized finance. That includes crypto-native assets and leaves out tokenized assets held outside DeFi.',
+ s:'Standard Chartered via The Block · Aug 2026', ref:'#claim-sc-defi-2030'},
+{c:'market', q:'In July 2026, what did Binance Research set as its 2030 base case for distributed RWAs?',
+ a:['$661B','$203B','$1.6T','$6.78T'],
+ e:'Binance cut the base case from $1.6T in May to $661B in July. The earlier base case became the bullish scenario. The conservative estimate was $203B.',
+ s:'Binance Research · 30 Jul 2026', ref:'#claim-binance-2030-base'},
 {c:'market', q:'Citi’s "Tokenization 2030" projects a $5.5T market led by which two asset classes?',
  a:['Equities and Treasuries','Private credit and real estate','Commodities and funds','Stablecoins and deposits'],
  e:'Citi’s $5.5T is securities-centric – tokenized equities and Treasuries – driven by DTCC, NYSE and Nasdaq embedding tokenization into core market infrastructure.',
- s:'Citi Institute / Citi GPS · Jun 2026'},
+ s:'Citi Institute / Citi GPS · Jun 2026', ref:'#claim-citi-2030'},
 {c:'market', q:'PwC projects tokenized fund AUM reaching $715B by 2030 – at what compound annual growth rate?',
  a:['41%','18%','27%','63%'],
  e:'A 41% CAGR to $715B by 2030 – for tokenized funds alone. It’s a reminder that several "small" 2030 numbers are really single-vertical forecasts, not whole-market ones.',
- s:'PwC · Jun 2026'},
-{c:'market', q:'"Represented" tokenized assets – recorded on-chain but not freely transferable – total roughly how much?',
- a:['$370B','$45B','$120B','$900B'],
- e:'~$370B: tokenized private credit via transfer agents, institutional repo, bank-platform bond issuance. More than 10× the distributed market – and invisible in most public dashboards.',
- s:'Binance Research · May 2026'},
-{c:'market', q:'Tokenized U.S. Treasuries – the anchor of the public-chain market – stand at roughly:',
+ s:'PwC · Jun 2026', ref:'#claim-pwc-funds-2030'},
+{c:'market', q:'On RWA.xyz, what makes an asset “represented” instead of “distributed”?',
+ a:['The blockchain serves as a record only','Anyone can trade it','It pays interest in stablecoins','It trades on several chains'],
+ e:'A fund may use a blockchain to keep records while investors still transfer their holdings through traditional channels. Adding those records to the distributed total changes what the figure measures.',
+ s:'RWA.xyz definitions · RWA Research', ref:'#claim-rwaxyz-represented-today'},
+{c:'market', q:'How much did 21Shares report in tokenized U.S. Treasuries in June 2026?',
  a:['~$15B','~$4B','~$28B','~$50B'],
- e:'~$15B of tokenized Treasuries anchor the ~$31B public-chain market – roughly half of all distributed value sits in Treasury-linked tokens.',
+ e:'At about $15B out of $31B, Treasuries accounted for nearly half of the public-chain total in that report.',
  s:'21Shares Mid-Year Update · Jun 2026'},
-{c:'market', q:'Tokenized public equities grew through 2025–26 from under $300M to approximately:',
- a:['$1.5B','$600M','$4B','$8B'],
- e:'From below $300M at the start of 2025 to ~$1.5B – a ~5× move that made equities the fastest-inflecting category, though still tiny against the largest addressable market of all.',
- s:'Binance Research · May 2026'},
-{c:'market', q:'Tokenized commodities are almost entirely one metal. Tokenized gold stands at about:',
+{c:'market', q:'Birdeye tracked $89.8B of tokenized stock trading in 2026 through 5 December. How much stock was outstanding then?',
+ a:['$3.71B','$89.8B','$50.4B','$5.3B'],
+ e:'The $3.71B was the value of the stocks outstanding across chains on 5 December. The $89.8B added up spot trades on decentralized exchanges since January. A single token can trade many times.',
+ s:'Birdeye Research · 17 Dec 2026', ref:'#volume'},
+{c:'market', q:'How much tokenized gold did Binance Research report in May 2026?',
  a:['$5.1B','$1.2B','$11B','$800M'],
  e:'~$5.1B, overwhelmingly gold-backed. Broader commodity tokenization (oil, agriculture) is stuck on custody, storage, delivery and redemption frictions.',
  s:'Binance Research · May 2026'},
-{c:'market', q:'RWA perpetual futures – synthetic exposure to gold, oil and equities through crypto rails – now trade monthly volumes of:',
- a:['$100B+','$10B+','$40B+','$500B+'],
+{c:'market', q:'What monthly trading volume did Binance report for RWA perpetual futures in May 2026?',
+ a:['Over $100B','Under $10B','$10B–$40B','$40B–$100B'],
  e:'US$100B+ per month, with Q1 2026 volume alone exceeding all of 2025. Keyrock × Securitize flag perps as the fastest-growing on-chain RWA channel – flow demand running far ahead of spot issuance.',
  s:'Binance Research · May 2026; Keyrock × Securitize · Apr 2026'},
-{c:'market', q:'DTCC’s tokenization service – the catalyst nearly every desk names – moves to its broader production launch in:',
+{c:'market', q:'Which month did the midyear reports give for DTCC’s planned broader production launch?',
  a:['October 2026','July 2026','January 2027','December 2026'],
- e:'Limited production activity starts July 2026; the broader launch lands October 2026, initially focused on major US equities, ETFs and Treasuries. The DTC subsidiary received SEC no-action relief in December 2025.',
+ e:'The announced timetable put limited production in July and the broader launch in October 2026. The initial scope covered major US equities, ETFs and Treasuries.',
  s:'Binance Research; BeInCrypto · 2026'},
 {c:'market', q:'Per BeInCrypto × rwa.xyz, how many individual products account for half of the entire $60B core tokenized market?',
  a:['Five','Twelve','Thirty','Sixty-two'],
  e:'Five products are half the $60B market: Figure’s HELOC token (~$18.3B – nearly a third of the whole market on its own, though "Represented" and non-transferable on Provenance), Circle’s USYC (~$3.0B), Tether Gold (~$2.7B), BlackRock’s BUIDL (~$2.4B) and Justoken’s JMWH (~$2.2B). Altogether 62 assets hold 88% of value across 7,000+ tracked products.',
  s:'BeInCrypto × rwa.xyz · Jun 2026'},
-{c:'market', q:'Of the ~$60B core tokenized market, the slice actually accessible to US retail investors is roughly:',
+{c:'market', q:'How much of the $60B core market did BeInCrypto classify as accessible to US retail in June 2026?',
  a:['$1.7B (~3%)','$12B (~20%)','$30B (~50%)','$45B (~75%)'],
  e:'Just ~$1.7B – 97% of the market sits outside US retail reach, gated by accreditation, jurisdiction or platform restrictions. The access gap is the report’s most under-discussed finding.',
  s:'BeInCrypto × rwa.xyz · Jun 2026'},
@@ -405,10 +456,10 @@ const BANK=[
  a:['Singleness, elasticity, integrity','Liquidity, solvency, transparency','Speed, cost, finality','Custody, audit, redemption'],
  e:'Singleness (one money, one price), elasticity (supply that expands on demand) and integrity. The BIS’s answer is tokenized central-bank and commercial-bank money on a unified ledger – not better stablecoins.',
  s:'BIS Annual Economic Report, Ch. III · Jun 2026'},
-{c:'market', q:'Adjusted stablecoin transfer volume overtook which payment network in 2024 – and is now approaching $8T per month?',
- a:['Visa','ACH','Fedwire','PayPal'],
- e:'Adjusted stablecoin volume passed Visa in 2024 and is approaching $8T monthly – on track to overtake ACH next. The settlement layer scaled before the asset layer did.',
- s:'Artemis data via Binance Research · May 2026'},
+{c:'market', q:'BeInCrypto reported roughly $8T in monthly settlement volume. What did it measure?',
+ a:['Value moving over a month','Assets held at month end','New tokens issued that month','Outstanding stablecoin supply'],
+ e:'A dollar can move many times in one month. Adding those transfers to the value of outstanding assets would count the same dollar repeatedly.',
+ s:'BeInCrypto × RWA.xyz · Jun 2026', ref:'#claim-beincrypto-settlement-volume'},
 
 /* ================= ISSUERS & PRODUCTS (22) ================= */
 {c:'issuer', q:'Tether’s Q1 2026 attestation reported how much direct + indirect U.S. Treasury exposure backing USDT?',
@@ -443,11 +494,11 @@ const BANK=[
  a:['Within 9 basis points','Within 1.5%','Within 4%','It overshot by 12%'],
  e:'SPCXB marked $171.65 at 09:29; SPCX opened at $171.81 one minute later – 9 bps apart. The tokenized venue pre-discovered the entire weekend gap and the regulated open validated it.',
  s:'Binance Research · Jun 2026'},
-{c:'issuer', q:'The median trade size for Binance tokenized stocks (bStocks) is:',
+{c:'issuer', q:'What was the median bStock trade size in Binance’s June 2026 report?',
  a:['$18.81','$95.24','$680','$1,240'],
  e:'$18.81 median (vs $95.24 average) against an average unit price of ~$680 – which is why 93% of all bStock trades are fractional. $680 is several months’ wages in much of the emerging world.',
  s:'Binance Research · Jun 2026'},
-{c:'issuer', q:'What share of all bStock trades involve less than one whole share?',
+{c:'issuer', q:'What share of bStock trades involved less than one share in Binance’s June 2026 report?',
  a:['93%','50%','71%','25%'],
  e:'93% – fractional ownership isn’t a nice-to-have feature; it is the participation model. ~80% of tokenized-stock activity on the platform comes from emerging-market users.',
  s:'Binance Research · Jun 2026'},
@@ -469,8 +520,8 @@ const BANK=[
  s:'PwC Strategy& Crypto Survey · Jun 2026'},
 {c:'issuer', q:'Securitize × Keyrock’s "$400T Future" report identifies the fastest-growing on-chain RWA channel as:',
  a:['Perpetual futures on RWAs','Tokenized money-market funds','Tokenized real estate','Wrapped Treasury ETFs'],
- e:'RWA perpetuals – synthetic exposure grew faster than spot issuance. Their spot-market forecast: ~$29B today to $400B by 2030 across five asset classes, the most conservative headline in the folder.',
- s:'Securitize × Keyrock · Apr 2026'},
+ e:'RWA perpetuals – synthetic exposure grew faster than spot issuance. Their spot-market forecast: about $27B to $400B by 2030 across five asset classes.',
+ s:'Securitize × Keyrock · Apr 2026', ref:'#claim-securitize-keyrock-2030'},
 {c:'issuer', q:'a16z’s estimate of the private-unicorn universe that public-market investors largely cannot touch:',
  a:['~1,300 unicorns worth ~$4.7T','~400 unicorns worth ~$1T','~2,500 unicorns worth ~$9T','~800 unicorns worth ~$2.3T'],
  e:'~1,300 private unicorns, ~$4.7T of aggregate value. With companies staying private longer, that’s the structural gap tokenized pre-IPO vehicles are aimed at.',
@@ -479,29 +530,29 @@ const BANK=[
  a:['14 years','10 years','19 years','25 years'],
  e:'8 → 14 years. Combined with Altrata’s finding that 87% of US firms with $100M+ revenue are private, most value creation now happens before retail can participate.',
  s:'Apollo / Altrata, via Binance Research · May 2026'},
-{c:'issuer', q:'What share of all stablecoin transfer volume is estimated to be bot- or agent-driven?',
+{c:'issuer', q:'In May 2026, what share of stablecoin transfer volume did Binance attribute to bots or agents?',
  a:['76%','15%','40%','95%'],
  e:'76% – with 17,000+ agents launched since 2025 and ~19% of on-chain activity now automated. ERC-8004 ("Know-Your-Agent") is the identity standard emerging around it.',
  s:'Binance Research · May 2026'},
-{c:'issuer', q:'The average cost a stablecoin rail removes from an emerging-market cross-border transaction:',
+{c:'issuer', q:'What traditional cross-border costs did Binance highlight for emerging markets in May 2026?',
  a:['~3.6% plus ~$40 in fixed fees','~1% plus ~$5','~10% flat','~$100 flat'],
- e:'~3.6% average off-ramp cost plus ~$40 of fixed fees (SWIFT minimums ~$20) – versus fractions of a cent on-chain. For a $200 remittance that’s the difference between participating and not.',
+ e:'The report cited an average off-ramp cost of about 3.6% and roughly $40 in fixed fees. A low blockchain fee alone does not tell you what the recipient pays to convert to local currency.',
  s:'Binance Research · May 2026'},
 {c:'issuer', q:'Emerging markets’ share of Binance’s user base grew from 49% in 2020 to what by 2026?',
  a:['77%','58%','65%','91%'],
  e:'77% – and 73% of all stablecoin "savers" (users holding ≥half their portfolio in stablecoins) are EM-based. The savings-account use case grew from 4% of users in 2020 to 28% in 2026.',
  s:'Binance Research · May 2026'},
-{c:'issuer', q:'SPCX pre-IPO perps’ weekend trading volume runs at what share of weekday levels – versus 0% for traditional equity markets?',
+{c:'issuer', q:'How did weekend volume for SPCX pre-IPO perpetuals compare with weekday volume in June 2026?',
  a:['74%','20%','45%','100%'],
  e:'74% – and weekend daily active users actually exceed weekday DAU by 8%, a signature of retail participation during leisure hours. Traditional pre-IPO channels are fully dark on weekends.',
  s:'Binance Research · Jun 2026'},
-{c:'issuer', q:'The DTC’s tokenization pilot for custodied US securities is initially being built on which network?',
+{c:'issuer', q:'Which network did the June 2026 report name for DTC’s tokenization pilot?',
  a:['Canton Network','Ethereum','Solana','Avalanche'],
- e:'Canton – the permissioned network that also explains 21Shares’ $31B-vs-$350B measurement gap. The DTC received SEC no-action relief in December 2025; the pilot launches in H2 2026.',
+ e:'The June report named Canton, a permissioned network. A count limited to public blockchains can miss assets on networks like Canton.',
  s:'BeInCrypto × rwa.xyz · Jun 2026'},
 
 /* ================= HIGHER / LOWER ================= */
-{c:'issuer', type:'hl', q:'Bigger tokenized product by value?',
+{c:'issuer', type:'hl', q:'Which product was larger in the June 2026 BeInCrypto report?',
  left:{label:'Circle USYC', val:2.96}, right:{label:'BlackRock BUIDL', val:2.42},
  e:'Circle’s USYC (~$2.96B across just 44 addresses) edges BlackRock’s BUIDL (~$2.42B, 109 addresses). Both are dwarfed by Figure’s $18.3B HELOC token.',
  s:'BeInCrypto × rwa.xyz · Jun 2026'},
@@ -512,22 +563,22 @@ const BANK=[
 {c:'market', type:'hl', q:'Larger 2030 tokenization forecast?',
  left:{label:'BCG', val:14000}, right:{label:'Citi', val:5500},
  e:'BCG’s $14T (broadest definition, incl. funds) tops Citi’s $5.5T (tokenized securities). The full field spans $400B to $14T on the same horizon.',
- s:'BCG · Apr 2026; Citi · Jun 2026'},
-{c:'market', type:'hl', q:'Bigger tokenized category today?',
+ s:'BCG · Apr 2026; Citi · Jun 2026', ref:'#claim-bcg-2030'},
+{c:'market', type:'hl', q:'Which category was larger in May 2026?',
  left:{label:'Tokenized Treasuries', val:15}, right:{label:'Tokenized gold', val:5.1},
- e:'Tokenized US Treasuries (~$15B) are roughly 3× tokenized gold (~$5.1B). Treasuries anchor about half of all distributed value.',
+ e:'Tokenized US Treasuries (~$15B) are roughly 3× tokenized gold (~$5.1B). Treasuries were nearly half the distributed value in that snapshot.',
  s:'Binance Research · May 2026'},
 
 /* ================= GUESS THE NUMBER ================= */
 {c:'market', type:'slider', q:'Guess the core tokenized RWA market size (ex-stablecoins), May 2026:',
  answer:60, min:0, max:200, step:1, dec:0, suffix:'B', tol:0.15,
- e:'~$60B of core tokenized assets across 7,000+ products. Add stablecoins and it is ~$360B; add settlement volume and it is ~$695B.',
- s:'BeInCrypto × rwa.xyz · Jun 2026'},
+ e:'~$60B of core tokenized assets across 7,000+ products. The $695B full layer also counts represented assets and settlement positions. Monthly volume is a separate measure.',
+ s:'BeInCrypto × rwa.xyz · Jun 2026', ref:'#claim-beincrypto-core-today'},
 {c:'market', type:'slider', q:'Guess Citi’s 2030 tokenized-securities forecast:',
  answer:5.5, min:0, max:20, step:0.1, dec:1, suffix:'T', tol:0.2,
  e:'Citi projects $5.5T of tokenized securities by 2030, led by equities and Treasuries.',
- s:'Citi Institute · Jun 2026'},
-{c:'issuer', type:'slider', q:'Guess the median trade size for Binance tokenized stocks (bStocks):',
+ s:'Citi Institute · Jun 2026', ref:'#claim-citi-2030'},
+{c:'issuer', type:'slider', q:'Guess the median bStock trade size in June 2026.',
  answer:18.81, min:0, max:200, step:1, dec:0, suffix:'', tol:0.3,
  e:'$18.81 median versus a ~$680 average unit price – 93% of bStock trades are fractional.',
  s:'Binance Research · Jun 2026'},
@@ -538,18 +589,18 @@ const BANK=[
 
 /* ================= ORDER BY SIZE ================= */
 {c:'market', type:'order', q:'Order these 2030 forecasts, largest first:',
- items:[{label:'BCG', val:14000},{label:'Citi', val:5500},{label:'Standard Chartered (2028)', val:4000},{label:'Binance base', val:1600}],
- e:'BCG $14T > Citi $5.5T > Standard Chartered ~$4T (by 2028) > Binance base $1.6T – a ~9× spread on the same five-year horizon.',
- s:'Cross-study synthesis · 2026'},
-{c:'market', type:'order', q:'Order today’s market-size estimates, largest first:',
- items:[{label:'BeInCrypto full layer', val:695},{label:'Pantera', val:321},{label:'RWA.xyz free-float', val:31.4},{label:'CoinGecko', val:19.3}],
- e:'The same market: $695B (full settlement layer) > $321B (Pantera, incl. stablecoins) > $31.4B (RWA.xyz free-float) > $19.3B (CoinGecko). Definitions, not facts, drive the 36× spread.',
- s:'Cross-study synthesis · 2026'},
-{c:'issuer', type:'order', q:'Order these top products by value, largest first:',
+ items:[{label:'BCG', val:14000},{label:'Citi', val:5500},{label:'Deutsche Bank low', val:1500},{label:'Binance base', val:661}],
+ e:'BCG estimated $14T, Citi $5.5T, Deutsche Bank $1.5T at the low end and Binance $661B in its July base case. All target 2030, but they count different assets.',
+ s:'RWA Research · 2026', ref:'research#forecast'},
+{c:'market', type:'order', q:'Rank these first-half 2026 estimates by dollar value, largest first.',
+ items:[{label:'BeInCrypto full layer', val:695},{label:'Pantera Q2', val:332},{label:'RWA.xyz free-float', val:31.4},{label:'CoinGecko', val:19.3}],
+ e:'The full settlement layer reached $695B. Pantera counted $332B including stablecoins in June. The narrower estimates were $31.4B in May and $19.3B in Q1. Both dates and definitions differ.',
+ s:'RWA Research · 2026', ref:'research#denominator'},
+{c:'issuer', type:'order', q:'Rank these products by value in the June 2026 BeInCrypto report.',
  items:[{label:'Figure HELOC', val:18.3},{label:'Circle USYC', val:3.0},{label:'Tether Gold', val:2.7},{label:'BlackRock BUIDL', val:2.4}],
  e:'Figure’s HELOC ($18.3B) dwarfs the rest: Circle USYC ~$3.0B > Tether Gold ~$2.7B > BlackRock BUIDL ~$2.4B. One home-equity product is ~a third of the market.',
  s:'BeInCrypto × rwa.xyz · Jun 2026'},
-{c:'issuer', type:'order', q:'Order tokenized asset classes by value, largest first:',
+{c:'issuer', type:'order', q:'Rank these asset classes by value in the June 2026 BeInCrypto report.',
  items:[{label:'Asset-backed credit', val:23.7},{label:'US Treasuries', val:15.0},{label:'Commodities', val:8.3},{label:'Corporate credit', val:2.2}],
  e:'Asset-backed credit ($23.7B, led by Figure’s HELOC) > US Treasuries ($15B) > Commodities ($8.3B, mostly gold) > Corporate credit ($2.2B).',
  s:'BeInCrypto × rwa.xyz · Jun 2026'},
@@ -559,15 +610,15 @@ const BANK=[
  a:['~$3B (~10%)','~$14B (~50%)','~$8B (~28%)','~$300M (~1%)'],
  e:'Only ~$3B – 90% of tokenized RWAs sit idle as pure exposure, blocked by KYC restrictions and slow redemptions. Castle pegs the active market at $28.2B (peak $31.8B), up ~500% from $4.3B in January 2025 – yet another answer to "how big is the market."',
  s:'Castle Labs · Jun 2026'},
-{c:'market', q:'Which RWA category has the highest relative DeFi utilisation?',
+{c:'market', q:'In June 2026, which category had the highest share of its value in DeFi?',
  a:['Reinsurance','Tokenized Treasuries','Tokenized gold','Public equities'],
- e:'Reinsurance – the smallest class at $370M, but $310M of it is deployed in DeFi. Treasuries manage ~6%, gold ~5.3%, private credit 52%. Reinsurance is also the highest-yielding category (7–15%; OnRe’s ONyc yields 11.8%) and genuinely uncorrelated with crypto.',
+ e:'Castle Labs found that $310M of $370M in reinsurance was in DeFi, about 84%. Private credit reached 52%, Treasuries about 6% and gold about 5%.',
  s:'Castle Labs · Jun 2026'},
 {c:'market', q:'All tokenized precious metals other than gold – silver, platinum and the rest – add up to roughly:',
  a:['Under $50M','~$500M','~$1.2B','~$2.5B'],
  e:'Under $50M combined, against a $5.34B commodities category. Tether Gold alone is ~$3B – tokenized "commodities" is really just tokenized gold.',
  s:'Castle Labs · Jun 2026'},
-{c:'market', q:'Tokenized public equities grew ~170% YTD, per Castle Labs. Roughly how many distinct tokenized stock products exist?',
+{c:'market', q:'How many tokenized stock products did Castle Labs count in June 2026?',
  a:['~500','~60','~150','~2,000'],
  e:'~500 products, yet barely $2B in combined value and just $103M in DeFi TVL. Compare Public Debt: ~90 products but ~$17B – nearly 60% of the whole market.',
  s:'Castle Labs · Jun 2026'},
@@ -583,23 +634,23 @@ const BANK=[
  a:['$100B','$10B','$500B','$1T'],
  e:'$100B – from a firm administering over $3T in traditional assets. Tokeny’s T-REX ledger (March 2026) acts as the canonical compliance reference chain for ERC-3643 tokens across networks.',
  s:'Castle Labs · Jun 2026'},
-{c:'issuer', q:'The only large-scale EU-regulated tokenized money-market fund suite onchain is run by:',
+{c:'issuer', q:'Which manager ran the French money-market fund suite profiled by Castle Labs in June 2026?',
  a:['Spiko','BlackRock','Franklin Templeton','Amundi'],
  e:'Spiko – a French-law SICAV supervised by the AMF, with $1.46B across four funds (EU and US T-bills, plus overnight-swap funds with Amundi as delegated manager).',
  s:'Castle Labs · Jun 2026'},
-{c:'issuer', q:'The largest tokenized private-equity product, BOSS ($102M), represents shares of what?',
+{c:'issuer', q:'Which company did the $102M BOSS token represent in June 2026?',
  a:['A Swiss IT-services SME (Boss Info AG)','A US shale-gas operator','A pre-IPO AI lab','A Singapore shipping line'],
  e:'Boss Info AG, a Swiss IT SME – and its main DeFi use is as collateral for Frankencoin to mint ZCHF, a Swiss-franc stablecoin. All of tokenized PE/VC totals just $181M across 14 products.',
  s:'Castle Labs · Jun 2026'},
-{c:'market', type:'hl', q:'Bigger tokenized asset class today?',
+{c:'market', type:'hl', q:'Which asset class was larger in the June 2026 Castle Labs report?',
  left:{label:'Private credit', val:4.23}, right:{label:'Public equities', val:2.0},
  e:'Private credit ($4.23B, 52% of it deployed in DeFi) is still twice tokenized equities ($2B across ~500 products) – though equities are growing ~170% YTD versus ~60% for public debt.',
  s:'Castle Labs · Jun 2026'},
-{c:'issuer', type:'slider', q:'Guess Securitize’s tokenized TVL (BUIDL, ACRED, HLSCOPE and more):',
+{c:'issuer', type:'slider', q:'Guess Securitize’s tokenized TVL in June 2026.',
  answer:4.4, min:0, max:20, step:0.1, dec:1, suffix:'B', tol:0.2,
  e:'$4.4B – the dominant US-regulated tokenization platform, SEC-registered as both broker-dealer and transfer agent, with KYC and transfer restrictions enforced at the smart-contract level.',
  s:'Castle Labs · Jun 2026'},
-{c:'market', type:'order', q:'Order the RWA long tail, largest first:',
+{c:'market', type:'order', q:'Rank these categories by value in the June 2026 Castle Labs report.',
  items:[{label:'Public equities', val:2.0},{label:'Reinsurance', val:0.37},{label:'PE / VC', val:0.181},{label:'Real estate', val:0.096}],
  e:'Equities $2B > reinsurance $370M > PE/VC $181M > real estate $96M. Real estate – forecast for years as tokenization’s killer use case – is the smallest tracked category of all.',
  s:'Castle Labs · Jun 2026'},
@@ -751,6 +802,13 @@ function revealTimeout(){ const q=quiz[idx], box=$('answers');
   else if(q.type==='slider'){ const inp=box.querySelector('input'); if(inp) inp.disabled=true; const lb=box.querySelector('.lockbtn'); if(lb) lb.disabled=true; const rv=box.querySelector('.reveal'); rv.classList.add('show'); rv.innerHTML='Actual: <b>'+sfmt(q,q.answer)+'</b> · time ran out'; }
   else if(q.type==='order'){ const co=q.items.slice().sort((a,b)=>b.val-a.val); box.querySelectorAll('.ordi').forEach(b=>{ b.disabled=true; b.classList.add('revealed'); const it=q.items.find(x=>x.label===b.dataset.label); b.querySelector('.val').textContent=fmtB(it.val); b.querySelector('.rank').textContent=co.findIndex(x=>x.label===b.dataset.label)+1; }); } }
 const RIGHTWORDS=['Correct','Nailed it','Sharp','Exactly','Spot on'];
+function appendSource(el,q){
+  if(!q.ref){ el.append(q.s); return; }
+  const link=document.createElement('a');
+  link.href='https://rwaresearch.info/'+q.ref;
+  link.target='_blank'; link.rel='noopener noreferrer'; link.textContent=q.s;
+  el.append(link);
+}
 function settle(correct, timeout){ if(answered) return; answered=true; stopTimer(); const q=quiz[idx]; let gained=0;
   if(correct){ correctCount++; catCorrect[q.c]++; streak++; if(streak>maxStreak) maxStreak=streak;
     const speed=Math.round(120*(remaining/duration)); const mult=1+0.1*Math.min(streak-1,10); gained=Math.round((100+speed)*mult); points+=gained; SFX.correct(); }
@@ -760,7 +818,7 @@ function settle(correct, timeout){ if(answered) return; answered=true; stopTimer
   if(correct && (streak===3||streak===5||streak===10||streak>=15)) burstConfetti($('streak'),24);
   $('verdict').textContent = timeout?'Time!':(correct?RIGHTWORDS[(Math.random()*RIGHTWORDS.length)|0]:'Not quite');
   $('verdict').className='verdict '+(correct?'right':'wrongv')+' vpop';
-  $('etext').textContent=q.e; $('esrc').textContent='Source: '+q.s;
+  $('etext').textContent=q.e; $('esrc').textContent='Source: '; appendSource($('esrc'),q);
   $('nextbtn').textContent = idx===N_TOTAL-1 ? 'See your result' : 'Next question';
   $('expl').classList.add('show'); $('barfill').style.width=((idx+1)/N_TOTAL*100)+'%'; $('lifeline').disabled=true; }
 function updateStreak(){ const s=$('streak'); s.textContent='🔥 '+streak; s.classList.toggle('off',streak===0); s.classList.remove('bump'); void s.offsetWidth; if(streak>0) s.classList.add('bump'); }
@@ -773,7 +831,7 @@ function persona(){ const c=correctCount, tilt=catCorrect.market-catCorrect.issu
     'The Allocator':'Institutional-grade. You would survive a due-diligence call on tokenization.',
     'Directionally Correct':'You have the shape of the market right, like most 2030 forecasts – just fuzzy on the decimals.',
     'The Skimmer':'You have read the executive summaries. The data underneath is still forming.',
-    'The Tourist':'The reports are in the folder. Start with the README and come back.'};
+    'The Tourist':'Try the guides on RWA Research, then play another round.'};
   const lean = Math.abs(tilt)>=3 ? (tilt>0?' You read the macro cold; issuer fine print is the gap.':' You know the issuers cold; market definitions are the gap.') : '';
   return {name, desc:base[name]+lean}; }
 function gridStr(){ let s=''; results.forEach((r,i)=>{ s+=r.correct?'🟩':'🟥'; if((i+1)%5===0 && i<results.length-1) s+='\n'; }); return s; }
@@ -784,7 +842,7 @@ function buildReview(){ const list=$('reviewList'); list.innerHTML=''; results.f
   if(q.type==='mc') ans=q.a[0]; else if(q.type==='hl') ans=(q.left.val>q.right.val?q.left.label:q.right.label)+' ('+fmtB(Math.max(q.left.val,q.right.val))+')';
   else if(q.type==='slider') ans=sfmt(q,q.answer); else ans=q.items.slice().sort((a,b)=>b.val-a.val).map(x=>x.label).join(' > ');
   const d=document.createElement('div'); d.className='rev-item';
-  d.innerHTML='<div class="rq"><span class="mark '+(r.correct?'ok':'no')+'">'+(r.correct?'✓':'✗')+'</span>'+(i+1)+'. '+q.q+'</div><div class="ra">Answer: <b>'+ans+'</b> · '+q.s+'</div>'; list.appendChild(d); }); }
+  d.innerHTML='<div class="rq"><span class="mark '+(r.correct?'ok':'no')+'">'+(r.correct?'✓':'✗')+'</span>'+(i+1)+'. '+q.q+'</div><div class="ra">Answer: <b>'+ans+'</b> · </div>'; appendSource(d.querySelector('.ra'),q); list.appendChild(d); }); }
 function handleBest(){ const prev=+(localStorage.getItem('rwaquiz_best_pts')||0); const bn=$('bestnote');
   if(points>prev && points>0){ localStorage.setItem('rwaquiz_best_pts',points); bn.innerHTML='<b>New best!</b> Previous best '+prev.toLocaleString()+' pts.'; }
   else { bn.textContent = prev>0 ? ('Your best: '+prev.toLocaleString()+' pts.') : ''; }
